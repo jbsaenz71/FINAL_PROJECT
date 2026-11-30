@@ -29,3 +29,8 @@
 - **Asked:** Pull the latest repository changes.
 - **Changed:** Integrated the remote specification and repository-instruction updates; the branch now includes the latest remote changes.
 - **Worked:** Yes. The pull succeeded, and the hand-worked validation case in `spec.md` passed.
+
+## Specification update request
+- **Asked:** Plan to add a time-slider pole simulation and an earth cross-section showing the full pole and foundation to the Look and feel section of `spec.md`.
+- **Changed:** Added those requirements to the Look and feel section without defining timeline behavior.
+- **Worked:** Yes. All documented hand-worked validation cases passed.

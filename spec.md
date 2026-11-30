@@ -89,6 +89,8 @@ Show “within illustrative range” when \(U<0.80\), “near illustrative limit
 ## Look and feel
 Use a clear, accessible dashboard: scenario inputs beside the result summary on wide screens, with the pole diagram and status prominent. On narrow screens, stack inputs, status, and diagram vertically; keep controls usable without horizontal scrolling. Start with the hand-worked example from the Validation section and label it as illustrative. Provide text labels and readable contrast, and make the app usable by keyboard.
 
+Include a time-slider-controlled pole simulation so users can view how weather affects the pole over time. Show the simulation as a cross-section of the ground, with the entire pole and its foundation visible together.
+
 ## Validation
 ### Validation case 1: baseline weather example
 
