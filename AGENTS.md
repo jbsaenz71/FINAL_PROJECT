@@ -7,3 +7,5 @@ Pull from the repository before starting work. Push after every change that pass
 Use US customary units and label every number shown to the user with its unit.
 
 After every change, rerun the validation cases documented in `spec.md`.
+
+Committ after every change
