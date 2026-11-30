@@ -15,8 +15,15 @@ Show each numeric value with its US customary unit. Numeric fields should allow 
 | Air temperature | Slider and number box, −40–140 °F | Simplified heat adjustment to assumed capacity. |
 | Rain accumulation | Number box, 0–12 in | Water depth retained on the scenario's catch area, not rainfall rate. |
 | Rain catch area | Number box, 0–100 ft² | Horizontal area holding the accumulated rainwater. |
+| Snow accumulation | Number box, 0–60 in | Estimated vertical snow depth on the scenario's snow catch area. |
+| Snow density | Number box, 5–40 lb/ft³ | Simplified density of the accumulated snow. A dry-snow-to-wet-snow range is presented as an assumption, not a site measurement. |
+| Snow catch area | Number box, 0–100 ft² | Horizontal area supporting the accumulated snow. |
+| Ice thickness | Number box, 0–3 in | Estimated radial ice thickness added to the scenario's ice catch area. |
+| Ice density | Number box, 30–62.4 lb/ft³ | Simplified density of accumulated ice. The default should be 57.4 lb/ft³. |
+| Ice catch area | Number box, 0–100 ft² | Area used to estimate ice weight. This is a simplified equivalent area, not conductor-specific geometry. |
+| Seismic coefficient | Number box, 0–1.5 g/g | Simplified horizontal ground-effect coefficient. The unit is dimensionless but is labeled in fractions of gravity (g/g) to make the input clear. |
 | Additional lateral load | Number box, 0–10,000 lbf | Other horizontal load, such as a user-specified pull. |
-| Additional vertical load | Number box, 0–10,000 lbf | Combined pole, equipment, ice, snow, or other user-estimated downward load. |
+| Additional vertical load | Number box, 0–10,000 lbf | Combined user-estimated downward pole/equipment load. Snow, ice, and rain are entered and calculated separately. |
 | Pole material | Dropdown: wood, steel, reinforced concrete | Selects an illustrative material factor. |
 | Foundation type | Dropdown: direct-buried, shallow footing, reinforced footing | Selects an illustrative foundation factor. |
 
@@ -34,10 +41,20 @@ Use the following variables:
 - \(L\): additional lateral load (lbf)
 - \(r\): accumulated rain depth (in)
 - \(A_r\): rain catch area (ft²)
+- \(S\): snow accumulation depth (in)
+- \(\rho_s\): snow density (lb/ft³)
+- \(A_s\): snow catch area (ft²)
+- \(I\): ice thickness (in)
+- \(\rho_i\): ice density (lb/ft³)
+- \(A_i\): ice catch area (ft²)
+- \(C_e\): seismic coefficient (g/g)
 - \(P_u\): additional vertical load (lbf)
 - \(T\): air temperature (°F)
 - \(F_w\): estimated wind force (lbf)
 - \(W_r\): estimated retained-rain weight (lbf)
+- \(W_s\): estimated snow weight (lbf)
+- \(W_i\): estimated ice weight (lbf)
+- \(F_e\): estimated horizontal seismic load (lbf)
 - \(M_d\): estimated bending-moment demand (lbf·ft)
 - \(P_d\): estimated vertical-load demand (lbf)
 - \(M_a\): illustrative bending-moment capacity (lbf·ft)
@@ -48,8 +65,11 @@ Calculate:
 
 - Wind force: \(F_w = 0.00256\ \text{lbf}/(\text{ft}^2\cdot\text{mph}^2)\times V^2\times C_d\times A\).
 - Retained-rain weight: \(W_r = 62.4\ \text{lbf}/\text{ft}^3\times(r/12\ \text{in per ft})\times A_r\).
-- Bending demand: \(M_d = (F_w+L)\times H/2\). This assumes the wind and additional lateral loads act at the pole's midpoint.
-- Vertical demand: \(P_d=P_u+W_r\).
+- Snow weight: \(W_s=\rho_s\times(S/12\ \text{in per ft})\times A_s\).
+- Ice weight: \(W_i=\rho_i\times(I/12\ \text{in per ft})\times A_i\). This simplification treats the entered thickness as an equivalent vertical load depth.
+- Vertical demand: \(P_d=P_u+W_r+W_s+W_i\).
+- Horizontal seismic load: \(F_e=C_e\times P_d\). This is a teaching approximation that applies the coefficient to the total calculated vertical demand.
+- Bending demand: \(M_d=(F_w+L+F_e)\times H/2\). This assumes the wind, additional lateral, and seismic loads act at the pole's midpoint.
 - Heat factor: \(f_T=\max(0.50,\ 1-(0.002\ \text{per }^\circ\text{F})\times\max(0,\ T-70\ ^\circ\text{F}))\). Temperatures at or below 70 °F do not increase capacity.
 - Material factors, shown as bending / vertical (unitless): wood 1.0 / 1.0; steel 1.6 / 1.5; reinforced concrete 1.3 / 1.8.
 - Foundation bending factors (unitless): direct-buried 0.80; shallow footing 0.60; reinforced footing 1.00.
@@ -60,30 +80,79 @@ Calculate:
 Show “within illustrative range” when \(U<0.80\), “near illustrative limit” when \(0.80\leq U\leq1.00\), and “exceeds illustrative range” when \(U>1.00\). These labels describe only this demo calculation and must never be presented as a real pass/fail determination.
 
 ## Outputs
-- Show wind force, rain weight, bending demand, vertical demand, assumed capacities, and combined utilization with units (or “unitless” for utilization).
+- Show wind force, rain weight, snow weight, ice weight, horizontal seismic load, bending demand, vertical demand, assumed capacities, and combined utilization with units (or “unitless” for utilization).
+- Show the snow, ice, and seismic inputs separately in the compact input summary so the contribution of each added load is clear.
 - Show the scenario status with text and a green, amber, or red color. Do not rely on color alone.
-- Draw a simple pole diagram with wind/lateral arrows and downward-load arrows. Update it when inputs change.
+- Draw a simple pole diagram with wind/lateral arrows, an earthquake arrow labeled \(F_e\), and separate rain, snow, ice, and additional-vertical downward-load arrows. Update it when inputs change.
 - Include a compact input summary and a visible note that the calculation omits important real-world behavior.
 
 ## Look and feel
 Use a clear, accessible dashboard: scenario inputs beside the result summary on wide screens, with the pole diagram and status prominent. On narrow screens, stack inputs, status, and diagram vertically; keep controls usable without horizontal scrolling. Start with the hand-worked example from the Validation section and label it as illustrative. Provide text labels and readable contrast, and make the app usable by keyboard.
 
 ## Validation
+### Validation case 1: baseline weather example
+
 For this exact hand-worked scenario:
 
 - Wind speed \(V=20\ \text{mph}\), projected area \(A=20\ \text{ft}^2\), and drag coefficient \(C_d=1.2\) (unitless).
 - Exposed height \(H=40\ \text{ft}\), additional lateral load \(L=100\ \text{lbf}\), and additional vertical load \(P_u=500\ \text{lbf}\).
 - Rain accumulation \(r=0.5\ \text{in}\) over catch area \(A_r=10\ \text{ft}^2\).
+- Snow accumulation \(S=0\ \text{in}\), snow density \(\rho_s=20\ \text{lb/ft}^3\), and snow catch area \(A_s=0\ \text{ft}^2\).
+- Ice thickness \(I=0\ \text{in}\), ice density \(\rho_i=57.4\ \text{lb/ft}^3\), and ice catch area \(A_i=0\ \text{ft}^2\).
+- Seismic coefficient \(C_e=0.0\ \text{g/g}\).
 - Temperature \(T=70\ ^\circ\text{F}\), wood pole, and direct-buried foundation.
 
 Expected calculations:
 
 - \(F_w=0.00256\times20^2\times1.2\times20=24.576\ \text{lbf}\).
 - \(W_r=62.4\times(0.5/12)\times10=26\ \text{lbf}\).
-- \(M_d=(24.576+100)\times40/2=2{,}491.52\ \text{lbf·ft}\).
+- \(W_s=20\times(0/12)\times0=0\ \text{lbf}\).
+- \(W_i=57.4\times(0/12)\times0=0\ \text{lbf}\).
 - \(P_d=500+26=526\ \text{lbf}\).
+- \(F_e=0.0\times526=0\ \text{lbf}\).
+- \(M_d=(24.576+100+0)\times40/2=2{,}491.52\ \text{lbf·ft}\).
 - \(f_T=1.0\) (unitless), \(M_a=10{,}000\times1.0\times0.80\times1.0=8{,}000\ \text{lbf·ft}\), and \(P_a=4{,}000\times1.0\times1.0=4{,}000\ \text{lbf}\).
 - \(U=\sqrt{(2{,}491.52/8{,}000)^2+(526/4{,}000)^2}\approx0.338\) (unitless), so the status is “within illustrative range.”
+
+### Validation case 2: snow, ice, and earthquake loads
+
+- \(V=0\ \text{mph}\), \(A=0\ \text{ft}^2\), \(C_d=1.2\) (unitless), \(H=40\ \text{ft}\), \(L=100\ \text{lbf}\), and \(P_u=500\ \text{lbf}\).
+- \(r=0\ \text{in}\), \(A_r=0\ \text{ft}^2\).
+- \(S=12\ \text{in}\), \(\rho_s=20\ \text{lb/ft}^3\), \(A_s=10\ \text{ft}^2\).
+- \(I=1\ \text{in}\), \(\rho_i=57.4\ \text{lb/ft}^3\), \(A_i=10\ \text{ft}^2\).
+- \(C_e=0.25\ \text{g/g}\), \(T=70\ ^\circ\text{F}\), wood, and direct-buried foundation.
+
+Expected calculations:
+
+- \(F_w=0\ \text{lbf}\), \(W_r=0\ \text{lbf}\).
+- \(W_s=20\times(12/12)\times10=200\ \text{lbf}\).
+- \(W_i=57.4\times(1/12)\times10\approx47.833\ \text{lbf}\).
+- \(P_d=500+200+47.833=747.833\ \text{lbf}\).
+- \(F_e=0.25\times747.833=186.958\ \text{lbf}\).
+- \(M_d=(100+186.958)\times40/2=5{,}739.16\ \text{lbf·ft}\).
+- \(M_a=8{,}000\ \text{lbf·ft}\) and \(P_a=4{,}000\ \text{lbf}\).
+- \(U=\sqrt{(5{,}739.16/8{,}000)^2+(747.833/4{,}000)^2}\approx0.741\) (unitless), so the status is “within illustrative range.”
+
+### Validation case 3: combined-load red-range example
+
+- \(V=30\ \text{mph}\), \(A=25\ \text{ft}^2\), \(C_d=1.2\) (unitless), \(H=50\ \text{ft}\), \(L=200\ \text{lbf}\), and \(P_u=1{,}000\ \text{lbf}\).
+- \(r=1\ \text{in}\), \(A_r=20\ \text{ft}^2\).
+- \(S=6\ \text{in}\), \(\rho_s=30\ \text{lb/ft}^3\), \(A_s=20\ \text{ft}^2\).
+- \(I=0.5\ \text{in}\), \(\rho_i=57.4\ \text{lb/ft}^3\), \(A_i=20\ \text{ft}^2\).
+- \(C_e=0.5\ \text{g/g}\), \(T=90\ ^\circ\text{F}\), wood, and direct-buried foundation.
+
+Expected calculations:
+
+- \(F_w=0.00256\times30^2\times1.2\times25=69.12\ \text{lbf}\).
+- \(W_r=62.4\times(1/12)\times20=104\ \text{lbf}\).
+- \(W_s=30\times(6/12)\times20=300\ \text{lbf}\).
+- \(W_i=57.4\times(0.5/12)\times20\approx47.833\ \text{lbf}\).
+- \(P_d=1{,}000+104+300+47.833=1{,}451.833\ \text{lbf}\).
+- \(F_e=0.5\times1{,}451.833=725.9165\ \text{lbf}\).
+- \(M_d=(69.12+200+725.9167)\times50/2=24{,}875.9167\ \text{lbf·ft}\).
+- \(f_T=\max(0.50,1-0.002\times20)=0.96\) (unitless).
+- \(M_a=10{,}000\times1.0\times0.80\times0.96=7{,}680\ \text{lbf·ft}\), and \(P_a=4{,}000\times1.0\times0.96=3{,}840\ \text{lbf}\).
+- \(U=\sqrt{(24{,}875.9167/7{,}680)^2+(1{,}451.833/3{,}840)^2}\approx3.261\) (unitless), so the status is “exceeds illustrative range.”
 
 ## Out of scope
 - Certifying a pole, line, or foundation as safe, code-compliant, or suitable for construction.
