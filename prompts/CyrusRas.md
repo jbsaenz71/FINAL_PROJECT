@@ -1,0 +1,11 @@
+# Prompt Log — Cyrus Rasmussen
+
+## Previous request
+- **Asked:** Add the requested repository workflow, prompt logging, units, and validation instructions to `AGENTS.md`.
+- **Changed:** Added those instructions to `AGENTS.md` and created a prompt log.
+- **Worked:** Yes. `spec.md` contained no concrete validation cases.
+
+## Current request
+- **Asked:** Create a separate prompt log for each of the repository's three collaborators.
+- **Changed:** Created separate prompt logs for CyrusRas, jbsaenz71, and Dhulter, and updated `AGENTS.md` to require this format.
+- **Worked:** Yes. The three collaborator logs are in place. `spec.md` contains no concrete validation cases to run.
