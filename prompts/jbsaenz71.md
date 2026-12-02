@@ -29,3 +29,8 @@
 - **Asked:** Suggest how to build the specified app and divide the work into stages, without building anything.
 - **Changed:** Prepared a staged implementation recommendation based on the specification and the repository's current specification-only contents; no app or specification changes were made.
 - **Worked:** Yes. A phased plan was provided, including calculation tests, accessible UI, diagram, timeline behavior, and final verification.
+
+## Implementation plan request
+- **Asked:** Add the proposed staged app implementation plan to `spec.md`.
+- **Changed:** Added a proposed six-stage implementation plan covering initial decisions and scaffolding, calculation tests, inputs/results, the diagram, timeline behavior, and final verification. No application was built.
+- **Worked:** Yes. All three documented calculation cases and status classifications passed after the specification update.

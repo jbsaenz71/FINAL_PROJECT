@@ -246,3 +246,44 @@ Expected calculations:
 - Replacing a licensed engineer, site inspection, manufacturer data, or applicable utility requirements.
 - Real material testing, pole geometry-based strength, soil or groundwater modeling, foundation design, or local code and weather lookups.
 - Electrical behavior, conductor sag and clearance, dynamic gusts, fatigue, corrosion, fire, lightning, erosion, and storm damage.
+
+## Suggested implementation plan
+
+This is a proposed delivery sequence, not an additional user-facing feature requirement. The repository currently contains the specification but no application code. A small client-side app using HTML, CSS, and JavaScript modules is recommended; no backend is needed for the specified behavior. Keep the calculation logic independent of the interface, and use SVG for the pole diagram.
+
+### Stage One: settle implementation decisions and scaffold
+
+- Confirm whether snow and ice densities are weight densities and how they should be labeled.
+- Define the timeline as predefined static scenario snapshots; it must not imply dynamic structural behavior.
+- Specify the exact drag-coefficient dropdown choices and the input precision allowed by the standardized display rules.
+- Establish the application shell, responsive layout, and accessible page structure.
+
+### Stage Two: implement and test the calculation engine
+
+- Implement the documented formulas as independent functions that accept validated scenario inputs and return named load, demand, capacity, utilization, and status values.
+- Preserve full calculation precision internally and apply formatting only to displayed values.
+- Verify the three hand-worked cases, zero-load behavior, input boundaries, status thresholds, and rounding before connecting the functions to the interface.
+
+### Stage Three: build the input and result experience
+
+- Add the labeled numeric controls, synchronized wind and temperature sliders, dropdowns, input validation, reset-to-example behavior, and overlap warnings.
+- Display the calculated loads, capacities, assumptions, utilization, and text status.
+- Ensure invalid input cannot leave a stale result or status visible, and implement the specified accessible error and status announcements.
+
+### Stage Four: add the pole diagram
+
+- Draw the schematic pole and foundation with SVG, including distinct arrows and labels for each load.
+- Keep zero-valued loads from appearing as nonzero arrows and provide the required accessible text equivalent.
+- Verify the diagram and summary remain legible on narrow and wide screens.
+
+### Stage Five: add the timeline interaction
+
+- Implement the time slider and playback controls using the predefined scenario snapshots selected in the first stage.
+- Update the displayed inputs, calculated results, status, and diagram together as the selected time changes.
+- Include the specified time units, pause behavior, keyboard operation, and reduced-motion behavior; do not model structural dynamics.
+
+### Stage Six: verify and deliver
+
+- Run every hand-worked calculation, input-edge, overlap-warning, and status-boundary check in this specification.
+- Verify keyboard-only operation, accessible names and announcements, text alternatives, contrast, zoom/reflow, and reduced-motion behavior.
+- Confirm the responsive layout and end-to-end update flow, then document how to run the app and its checks.
