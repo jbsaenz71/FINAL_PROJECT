@@ -4,3 +4,8 @@
 - **Asked:** Edit `spec.md` to add snow, ice, and earthquake load inputs and calculations, update the outputs for those loads, and add handwritten validation cases without building the app.
 - **Changed:** Added snow depth/density/catch area, ice thickness/density/catch area, seismic coefficient, snow/ice/seismic formulas, updated diagram and output requirements, and added snow/ice/seismic validation cases.
 - **Worked:** Yes. Independently recalculated all three documented validation cases; the new snow, ice, earthquake, demand, capacity, and utilization values matched their formulas and status ranges.
+
+## Suggestions request
+- **Asked:** Suggest improvements to the current project specification.
+- **Changed:** Reviewed the specification and identified recommendations for clarifying load units, ice-load geometry, seismic assumptions, and the time-based simulation; no application or specification behavior was changed.
+- **Worked:** Yes. Suggestions were provided for prioritizing clearer assumptions, validation and accessible interaction.
