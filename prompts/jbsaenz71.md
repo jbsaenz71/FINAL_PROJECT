@@ -9,3 +9,8 @@
 - **Asked:** Suggest improvements to the current project specification.
 - **Changed:** Reviewed the specification and identified recommendations for clarifying load units, ice-load geometry, seismic assumptions, and the time-based simulation; no application or specification behavior was changed.
 - **Worked:** Yes. Suggestions were provided for prioritizing clearer assumptions, validation and accessible interaction.
+
+## Specification update
+- **Asked:** Add edge case checks, prevent misleading load combinations, and make accessibility explicit in `spec.md`, without building anything.
+- **Changed:** Added rules for avoiding duplicate load accounting and warning about potentially overlapping rain, snow, and ice; specified input and utilization-boundary checks; added accessibility requirements and checks; and reconciled rounding in the combined-load validation case.
+- **Worked:** Yes. Recalculated all three hand-worked cases and verified their utilization statuses.

@@ -29,6 +29,14 @@ Show each numeric value with its US customary unit. Numeric fields should allow 
 
 Provide a reset-to-example control. The default scenario should be described as a Northwest-oriented example only; do not imply that it represents local weather data, a design code, or a recommended installation.
 
+### Load-combination guidance
+
+- Treat additional vertical load \(P_u\) as pole/equipment weight only. Do not include rain, snow, or ice there because those are calculated separately.
+- Treat additional lateral load \(L\) as a user-specified horizontal load only. Do not include wind or the seismic load there because those are calculated separately.
+- Rain, snow, and ice values represent separate retained loads. When more than one of these accumulations is nonzero, show a clear warning that they may describe overlapping water or storm loads and could be counted twice. Do not silently remove, combine, or alter user inputs; let users correct the scenario.
+- Explain that projected area \(A\) is the effective wind-facing area entered by the user. Ice does not automatically change it, so users must not assume the model accounts for increased wind area from ice.
+- Explain that the rain, snow, and ice catch areas are simplified load-estimation areas and may overlap physically. The model does not determine overlap or infer site-specific accumulation.
+
 ## Calculations
 This is a deliberately simplified teaching model. Its factors and reference capacities are illustrative placeholders, not published material properties or foundation ratings. Display assumptions alongside results.
 
@@ -82,12 +90,21 @@ Show “within illustrative range” when \(U<0.80\), “near illustrative limit
 ## Outputs
 - Show wind force, rain weight, snow weight, ice weight, horizontal seismic load, bending demand, vertical demand, assumed capacities, and combined utilization with units (or “unitless” for utilization).
 - Show the snow, ice, and seismic inputs separately in the compact input summary so the contribution of each added load is clear.
+- Display the load-combination guidance and any applicable rain/snow/ice overlap warning near the relevant inputs and in the scenario summary.
 - Show the scenario status with text and a green, amber, or red color. Do not rely on color alone.
 - Draw a simple pole diagram with wind/lateral arrows, an earthquake arrow labeled \(F_e\), and separate rain, snow, ice, and additional-vertical downward-load arrows. Update it when inputs change.
 - Include a compact input summary and a visible note that the calculation omits important real-world behavior.
 
 ## Look and feel
-Use a clear, accessible dashboard: scenario inputs beside the result summary on wide screens, with the pole diagram and status prominent. On narrow screens, stack inputs, status, and diagram vertically; keep controls usable without horizontal scrolling. Start with the hand-worked example from the Validation section and label it as illustrative. Provide text labels and readable contrast, and make the app usable by keyboard.
+Use a clear, accessible dashboard: scenario inputs beside the result summary on wide screens, with the pole diagram and status prominent. On narrow screens, stack inputs, status, and diagram vertically; keep controls usable without horizontal scrolling. Start with the hand-worked example from the Validation section and label it as illustrative.
+
+Accessibility requirements:
+
+- Give every control a persistent visible label, its unit, and any needed assumption or range help. Do not use placeholder text as the only label.
+- Support keyboard operation for every input, the time slider, and any playback controls; provide visible focus indicators and preserve a logical focus order.
+- Associate input errors with their controls and announce them to assistive technology. Announce a concise result/status update when calculations finish or the status changes, without repeatedly interrupting users while they adjust a slider.
+- Ensure status is conveyed in text as well as color. Give the pole diagram an accessible text description of the displayed loads and direction, or mark it decorative when the same information is fully available in adjacent text.
+- Maintain readable contrast, allow text zoom and reflow without loss of content or operation, and provide a way to pause the simulation. Respect reduced-motion preferences and do not rely on animation to communicate a result.
 
 Include a time-slider-controlled pole simulation so users can view how weather affects the pole over time. Show the simulation as a cross-section of the ground, with the entire pole and its foundation visible together.
 
@@ -149,12 +166,29 @@ Expected calculations:
 - \(W_r=62.4\times(1/12)\times20=104\ \text{lbf}\).
 - \(W_s=30\times(6/12)\times20=300\ \text{lbf}\).
 - \(W_i=57.4\times(0.5/12)\times20\approx47.833\ \text{lbf}\).
-- \(P_d=1{,}000+104+300+47.833=1{,}451.833\ \text{lbf}\).
-- \(F_e=0.5\times1{,}451.833=725.9165\ \text{lbf}\).
+- \(P_d=1{,}000+104+300+47.8333\approx1{,}451.8333\ \text{lbf}\).
+- \(F_e=0.5\times1{,}451.8333\approx725.9167\ \text{lbf}\).
 - \(M_d=(69.12+200+725.9167)\times50/2=24{,}875.9167\ \text{lbf·ft}\).
 - \(f_T=\max(0.50,1-0.002\times20)=0.96\) (unitless).
 - \(M_a=10{,}000\times1.0\times0.80\times0.96=7{,}680\ \text{lbf·ft}\), and \(P_a=4{,}000\times1.0\times0.96=3{,}840\ \text{lbf}\).
-- \(U=\sqrt{(24{,}875.9167/7{,}680)^2+(1{,}451.833/3{,}840)^2}\approx3.261\) (unitless), so the status is “exceeds illustrative range.”
+- \(U=\sqrt{(24{,}875.9167/7{,}680)^2+(1{,}451.8333/3{,}840)^2}\approx3.261\) (unitless), so the status is “exceeds illustrative range.”
+
+### Input and status edge checks
+
+- Confirm every numeric input accepts its documented minimum and maximum, and rejects values below or above its documented range. Reject nonnumeric entries and show an associated, understandable error; do not silently clamp values, substitute defaults, or present stale results as current.
+- Confirm that clearing a required numeric input or entering an invalid value prevents a new result from being presented until the input is valid. Identify the invalid control and retain the user's other valid inputs.
+- Confirm zero values for wind, rain, snow, ice, seismic coefficient, and additional loads produce zero contribution from those loads without errors or non-finite results.
+- Confirm a zero catch area produces zero calculated rain, snow, or ice weight, and that zero accumulation or thickness likewise produces zero weight.
+- Confirm the status classification immediately below, exactly at, and immediately above each utilization threshold, including that equality follows the documented boundary rule.
+- Confirm that entering any combination of multiple nonzero rain, snow, and ice accumulations displays the overlap warning, while all entered values remain visible and are included only according to the stated formulas.
+- Confirm changing each weather or additional-load input updates its corresponding displayed contribution, total demand, status, and diagram; resetting restores the documented example.
+
+### Accessibility checks
+
+- Complete all input, reset, time-slider, and pause/play interactions using only a keyboard, and verify visible focus and a logical focus order.
+- Verify each control's accessible name includes its meaning and unit, and invalid input errors are programmatically associated with the relevant control and announced.
+- Verify results and status changes are announced concisely, status remains understandable without color, and the diagram information is available as text or is correctly marked decorative.
+- Verify text zoom/reflow, readable contrast, reduced-motion behavior, and the simulation pause control without loss of information or functionality.
 
 ## Out of scope
 - Certifying a pole, line, or foundation as safe, code-compliant, or suitable for construction.
