@@ -3,6 +3,16 @@
 ## Purpose
 An educational web app for exploring how weather and applied loads affect a simplified power-line support pole. Users can change environmental conditions, pole material, and foundation type and see an illustrative load assessment; it is not an engineering design or safety tool.
 
+## Load assumptions
+
+- Treat every load as a static equivalent load for this teaching model. The model does not calculate dynamic response, fatigue, load cycling, load duration, or combined-direction effects.
+- Use positive vertical demand as downward load and positive horizontal demand as lateral load in the global diagram directions.
+- Apply wind, additional lateral load, and seismic load at the midpoint of the exposed pole height \(H/2\). The resulting bending demand is calculated at the foundation reference point.
+- Apply rain, snow, ice, and additional vertical load as downward vertical demand. The model does not calculate eccentricity, torsion, or separate moment contributions from vertical loads.
+- The direct-buried, shallow-footing, and reinforced-footing selections are illustrative bending-capacity factors. They do not represent soil behavior, footing geometry, embedment, uplift, sliding, overturning, or foundation failure modes.
+- The pole cross-section and elevation are schematic. The model does not infer actual pole diameter, wall thickness, conductor geometry, structural section properties, or support-point heights.
+- Snow, ice, rain, and seismic inputs describe hypothetical scenario values, not measured site conditions or required design values.
+
 ## Inputs
 Show each numeric value with its US customary unit. Numeric fields should allow direct entry; sliders can be used where practical and must stay synchronized with the fields.
 
@@ -28,6 +38,16 @@ Show each numeric value with its US customary unit. Numeric fields should allow 
 | Foundation type | Dropdown: direct-buried, shallow footing, reinforced footing | Selects an illustrative foundation factor. |
 
 Provide a reset-to-example control. The default scenario should be described as a Northwest-oriented example only; do not imply that it represents local weather data, a design code, or a recommended installation.
+
+### Input validation
+
+- Preserve the documented minimum and maximum for every numeric input and preserve the exact allowed dropdown choices.
+- Do not silently clamp, round, or replace an out-of-range or nonnumeric entry. Mark the associated control with an understandable error and prevent a stale or newly calculated result until every input is valid.
+- When one input is invalid or cleared, retain all other valid entries and show an empty or disabled result area rather than presenting an outdated combined utilization or status.
+- Sliders and number fields for wind speed and air temperature must display and use the same underlying value, with a change in one control immediately updating the other.
+- Allow zero accumulation, area, load, and coefficient values. A value of zero must contribute exactly zero to its corresponding calculated load.
+- Apply fixed display precision consistently: force values and weights to two decimal places, bending demand and capacity to two decimal places, utilization to three decimal places, and unitless factors to two or three decimal places as appropriate. Retain full calculator precision for subsequent calculations.
+- State decimal separators and units in the visible label; do not use scientific notation or a unit-less numeric value in result summaries.
 
 ### Load-combination guidance
 
@@ -71,18 +91,21 @@ Use the following variables:
 
 Calculate:
 
-- Wind force: \(F_w = 0.00256\ \text{lbf}/(\text{ft}^2\cdot\text{mph}^2)\times V^2\times C_d\times A\).
+- Wind force: \(F_w = 0.00256\ \text{lbf}/(\text{ft}^2\cdot\text{mph}^2)\times V^2\times C_d\times A\). This formula represents the steady, unshielded wind force assumed by the demo; use \(V\) in mph and \(A\) in ft². The coefficient \(0.00256\) follows from the demo's assumed standard-air-pressure simplification.
+- Enter \(A\) as the effective projected area normal to the wind direction. The app does not calculate aspect ratio, shielding, pressure variation with height, gust duration, turbulence, drag redistribution, or an increased wind area caused by ice.
 - Retained-rain weight: \(W_r = 62.4\ \text{lbf}/\text{ft}^3\times(r/12\ \text{in per ft})\times A_r\).
 - Snow weight: \(W_s=\rho_s\times(S/12\ \text{in per ft})\times A_s\).
 - Ice weight: \(W_i=\rho_i\times(I/12\ \text{in per ft})\times A_i\). This simplification treats the entered thickness as an equivalent vertical load depth.
 - Vertical demand: \(P_d=P_u+W_r+W_s+W_i\).
-- Horizontal seismic load: \(F_e=C_e\times P_d\). This is a teaching approximation that applies the coefficient to the total calculated vertical demand.
+- Horizontal seismic load: \(F_e=C_e\times P_d\). This is a static equivalent teaching approximation that applies the coefficient to the total calculated vertical demand. It represents a horizontal fraction of gravity, without spectral shape, soil amplification, damping, dynamic response, duration, or direction-specific acceleration.
 - Bending demand: \(M_d=(F_w+L+F_e)\times H/2\). This assumes the wind, additional lateral, and seismic loads act at the pole's midpoint.
 - Heat factor: \(f_T=\max(0.50,\ 1-(0.002\ \text{per }^\circ\text{F})\times\max(0,\ T-70\ ^\circ\text{F}))\). Temperatures at or below 70 °F do not increase capacity.
 - Material factors, shown as bending / vertical (unitless): wood 1.0 / 1.0; steel 1.6 / 1.5; reinforced concrete 1.3 / 1.8.
 - Foundation bending factors (unitless): direct-buried 0.80; shallow footing 0.60; reinforced footing 1.00.
 - Reference capacities: \(M_0=10{,}000\ \text{lbf·ft}\) and \(P_0=4{,}000\ \text{lbf}\).
 - Illustrative capacities: \(M_a=M_0\times\text{material bending factor}\times\text{foundation factor}\times f_T\); \(P_a=P_0\times\text{material vertical factor}\times f_T\).
+- The material factors and foundation factors are fixed placeholders used consistently for every scenario. They are not published strengths, allowable stresses, foundation ratings, connection capacities, or construction recommendations.
+- \(M_a\) and \(P_a\) are independent illustrative limit values, not interacting capacity curves. The app does not reduce bending capacity for axial load or vertical capacity for eccentricity.
 - Combined utilization: \(U=\sqrt{(M_d/M_a)^2+(P_d/P_a)^2}\).
 
 Show “within illustrative range” when \(U<0.80\), “near illustrative limit” when \(0.80\leq U\leq1.00\), and “exceeds illustrative range” when \(U>1.00\). These labels describe only this demo calculation and must never be presented as a real pass/fail determination.
@@ -92,7 +115,11 @@ Show “within illustrative range” when \(U<0.80\), “near illustrative limit
 - Show the snow, ice, and seismic inputs separately in the compact input summary so the contribution of each added load is clear.
 - Display the load-combination guidance and any applicable rain/snow/ice overlap warning near the relevant inputs and in the scenario summary.
 - Show the scenario status with text and a green, amber, or red color. Do not rely on color alone.
-- Draw a simple pole diagram with wind/lateral arrows, an earthquake arrow labeled \(F_e\), and separate rain, snow, ice, and additional-vertical downward-load arrows. Update it when inputs change.
+- Draw a simple pole diagram with a wind/lateral arrow acting toward the right, an earthquake arrow labeled \(F_e\) acting toward the right, and separate rain, snow, ice, and additional-vertical downward-load arrows. Label the horizontal loads at \(H/2\) and the vertical loads at the top or attachment area.
+- Display the resulting load values beside their arrows or in a consistent adjacent legend, using the same units and display precision as the result summary.
+- Draw the wind and additional lateral arrows as positive lateral demand; draw rain, snow, ice, and additional vertical loads as separate downward arrows. Do not visually merge these loads even when their numeric total is shown.
+- Update the diagram and compact input summary whenever valid inputs change, and set arrow visibility or length consistently so a zero-valued load is not misleading.
+- Give the diagram an accessible text description that identifies every nonzero load direction and value, or mark it decorative only when the complete load information is presented in adjacent text.
 - Include a compact input summary and a visible note that the calculation omits important real-world behavior.
 
 ## Look and feel

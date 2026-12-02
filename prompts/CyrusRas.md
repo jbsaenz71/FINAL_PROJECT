@@ -49,3 +49,8 @@
 - **Asked:** Plan how to make the load assumptions in `spec.md` more precise without changing the specification.
 - **Changed:** Reviewed the existing inputs, calculations, outputs, and validation cases; no specification content was changed.
 - **Worked:** Yes. A section-by-section implementation plan was prepared for a future precision update.
+
+## Load-assumption specification update
+- **Asked:** Implement items 1, 2, 5, 6, 7, and 9 from the proposed specification-precision plan in `spec.md`.
+- **Changed:** Added static-load assumptions, wind and seismic assumptions, placeholder-capacity clarifications, numeric input validation and display rules, and precise pole-diagram and legend requirements.
+- **Worked:** Yes. All three documented hand-worked validation cases passed with unchanged calculation values and statuses.
