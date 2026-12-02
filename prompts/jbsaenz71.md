@@ -24,3 +24,8 @@
 - **Asked:** Confirm whether the specification is now good after the cross-contributor validation.
 - **Changed:** Confirmed the review outcome and retained the two non-blocking clarification items; no specification behavior was changed.
 - **Worked:** Yes. Validation still passes; the two items remain clarification opportunities, not conflicts between contributors' changes.
+
+## Build-planning request
+- **Asked:** Suggest how to build the specified app and divide the work into stages, without building anything.
+- **Changed:** Prepared a staged implementation recommendation based on the specification and the repository's current specification-only contents; no app or specification changes were made.
+- **Worked:** Yes. A phased plan was provided, including calculation tests, accessible UI, diagram, timeline behavior, and final verification.
