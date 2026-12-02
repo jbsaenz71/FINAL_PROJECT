@@ -1,7 +1,7 @@
 # Powerline Resistant Strength Simulator
 
 ## Purpose
-An educational web app for exploring how weather and applied loads affect a simplified power-line support pole. Users can change environmental conditions, pole material, and foundation type and see an illustrative load assessment; it is not an engineering design or safety tool.
+An educational web app intended for students for exploring how weather and applied loads affect a simplified power-line support pole. Users can change environmental conditions, pole material, and foundation type and see an illustrative load assessment; it is not an engineering design or safety tool.
 
 ## Load assumptions
 

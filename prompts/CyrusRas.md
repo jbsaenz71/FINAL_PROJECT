@@ -59,3 +59,8 @@
 - **Asked:** Pull the latest repository changes.
 - **Changed:** Ran `git pull`; the local branch was already up to date and no repository files changed.
 - **Worked:** Yes. All three documented hand-worked validation cases passed.
+
+## Commit request
+- **Asked:** Commit the pending repository changes.
+- **Changed:** Recorded the commit request; the pending change updates the purpose wording in `spec.md` to describe the app as intended for students.
+- **Worked:** Yes. All three documented hand-worked validation cases passed, and the pending changes are ready to commit.
