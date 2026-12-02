@@ -19,3 +19,8 @@
 - **Asked:** Check that the three collaborators' `spec.md` changes do not interfere with each other, without building anything.
 - **Changed:** Reviewed the current specification across load assumptions, inputs, calculations, outputs, simulation, units, validation, and accessibility; no specification behavior was changed.
 - **Worked:** Yes. All three hand-worked cases, utilization categories, threshold boundaries, and displayed rounding are consistent. Noted follow-up clarifications for the time-slider interpretation and snow/ice density units.
+
+## Validation follow-up
+- **Asked:** Confirm whether the specification is now good after the cross-contributor validation.
+- **Changed:** Confirmed the review outcome and retained the two non-blocking clarification items; no specification behavior was changed.
+- **Worked:** Yes. Validation still passes; the two items remain clarification opportunities, not conflicts between contributors' changes.
