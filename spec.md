@@ -48,6 +48,30 @@ Provide a reset-to-example control. The default scenario should be described as 
 - Allow zero accumulation, area, load, and coefficient values. A value of zero must contribute exactly zero to its corresponding calculated load.
 - Apply fixed display precision consistently: force values and weights to two decimal places, bending demand and capacity to two decimal places, utilization to three decimal places, and unitless factors to two or three decimal places as appropriate. Retain full calculator precision for subsequent calculations.
 - State decimal separators and units in the visible label; do not use scientific notation or a unit-less numeric value in result summaries.
+### Standardized units and rounding
+
+Use US customary units consistently, with a comma separating thousands and no unit conversions. Display every numeric input, result, compact-summary value, diagram label, and time value with the unit shown below. Do not display a bare number when a unit applies.
+
+| Value | Display unit | Rounding |
+|---|---|---|
+| Wind speed | mph | Whole mph |
+| Projected area and catch areas | ft² | Whole ft² |
+| Drag coefficient and utilization factor values | unitless | Up to 1 decimal for coefficients; 3 decimal places for combined utilization |
+| Exposed pole height | ft | Whole ft |
+| Air temperature | °F | Whole °F |
+| Rain, snow, and ice accumulation | in | 1 decimal place |
+| Snow and ice density | lb/ft³ | 1 decimal place |
+| Seismic coefficient | g/g | 2 decimal places |
+| Additional lateral and vertical loads | lbf | Whole lbf |
+| Wind force and other calculated weights and loads | lbf | Whole lbf |
+| Bending demand and bending capacity | lbf·ft | Whole lbf·ft |
+| Vertical demand and vertical capacity | lbf | Whole lbf |
+| Heat factor and material/foundation factors | unitless | 2 decimal places |
+| Simulation time | hr | Whole hr |
+
+Round only the displayed value, not the underlying calculation. Use standard round-to-nearest behavior and show trailing zeroes required by the rounding rule. For example, show `24.576 lbf` before final display as `25 lbf`, `47.833 lbf` as `48 lbf`, `0.741 unitless` as `0.741 unitless`, and `57.4 lb/ft³` unchanged. A rounding example must not be interpreted as an additional precision requirement in the formulas.
+
+Use these status values exactly: `within illustrative range`, `near illustrative limit`, and `exceeds illustrative range`. Preserve the `lbf·ft` symbol for bending values and the `ft²`, `lb/ft³`, `g/g`, `°F`, `mph`, `in`, `hr`, `lbf`, and `unitless` labels shown above.
 
 ### Load-combination guidance
 
@@ -111,7 +135,7 @@ Calculate:
 Show “within illustrative range” when \(U<0.80\), “near illustrative limit” when \(0.80\leq U\leq1.00\), and “exceeds illustrative range” when \(U>1.00\). These labels describe only this demo calculation and must never be presented as a real pass/fail determination.
 
 ## Outputs
-- Show wind force, rain weight, snow weight, ice weight, horizontal seismic load, bending demand, vertical demand, assumed capacities, and combined utilization with units (or “unitless” for utilization).
+- Show wind force, rain weight, snow weight, ice weight, horizontal seismic load, bending demand, vertical demand, assumed capacities, heat factor, and combined utilization using the standardized units and rounding in “Standardized units and rounding.”
 - Show the snow, ice, and seismic inputs separately in the compact input summary so the contribution of each added load is clear.
 - Display the load-combination guidance and any applicable rain/snow/ice overlap warning near the relevant inputs and in the scenario summary.
 - Show the scenario status with text and a green, amber, or red color. Do not rely on color alone.
