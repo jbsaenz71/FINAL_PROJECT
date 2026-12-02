@@ -14,3 +14,8 @@
 - **Asked:** Add edge case checks, prevent misleading load combinations, and make accessibility explicit in `spec.md`, without building anything.
 - **Changed:** Added rules for avoiding duplicate load accounting and warning about potentially overlapping rain, snow, and ice; specified input and utilization-boundary checks; added accessibility requirements and checks; and reconciled rounding in the combined-load validation case.
 - **Worked:** Yes. Recalculated all three hand-worked cases and verified their utilization statuses.
+
+## Cross-contributor validation request
+- **Asked:** Check that the three collaborators' `spec.md` changes do not interfere with each other, without building anything.
+- **Changed:** Reviewed the current specification across load assumptions, inputs, calculations, outputs, simulation, units, validation, and accessibility; no specification behavior was changed.
+- **Worked:** Yes. All three hand-worked cases, utilization categories, threshold boundaries, and displayed rounding are consistent. Noted follow-up clarifications for the time-slider interpretation and snow/ice density units.
