@@ -284,6 +284,12 @@
       overflow: hidden;
     }
 
+    .diagram-mobile-caption {
+      display: none;
+      margin: 0.75rem 0;
+      font-weight: 600;
+    }
+
     #load-diagram {
       display: block;
       width: 100%;
@@ -409,7 +415,21 @@
       align-items: end;
     }
 
-    .timeline-controls label,
+    .timeline-duration-control {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(9rem, 12rem);
+      gap: 0.35rem 1rem;
+      align-items: center;
+    }
+
+    .timeline-duration-control .help,
+    .timeline-duration-control .field-error {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .timeline-controls > label,
     .timeline-current,
     .timeline-custom-note {
       grid-column: 1 / -1;
@@ -534,6 +554,14 @@
 
       .timeline-controls {
         grid-template-columns: 1fr;
+      }
+
+      #load-diagram text {
+        display: none;
+      }
+
+      .diagram-mobile-caption {
+        display: block;
       }
     }
 
@@ -845,15 +873,22 @@
             <text x="710" y="95" text-anchor="middle">Additional vertical</text>
           </g>
         </svg>
+        <p id="diagram-mobile-caption" class="diagram-mobile-caption" aria-hidden="true"></p>
         <ul id="diagram-legend" class="diagram-legend" aria-label="Nonzero load values and directions"></ul>
       </div>
     </section>
 
     <section id="timeline-section" class="card timeline-card" aria-labelledby="timeline-heading">
       <h2 id="timeline-heading">Scenario timeline</h2>
-      <p id="timeline-help">Each whole-hour position selects a separate hypothetical example, not a forecast or a continuous weather event.</p>
+      <p id="timeline-help">Choose the total span for three separate hypothetical examples. The snapshots remain independent; intermediate weather values are not generated, and the timeline is not a forecast or a causal weather progression.</p>
       <div class="timeline-controls">
-        <label for="scenario-time">Snapshot time (hr)</label>
+        <div class="timeline-duration-control">
+          <label for="timeline-duration">Total duration (hr)</label>
+          <input id="timeline-duration" type="number" min="2" max="336" step="1" value="2" required aria-invalid="false" aria-describedby="timeline-duration-help timeline-duration-error">
+          <small id="timeline-duration-help" class="help">Choose 2–336 whole hours; 336 hr equals 14 days. The middle snapshot is at the nearest whole-hour midpoint.</small>
+          <span id="timeline-duration-error" class="field-error" role="status" aria-live="polite"></span>
+        </div>
+        <label for="scenario-time">Scenario snapshot</label>
         <input id="scenario-time" type="range" min="0" max="2" step="1" value="0" aria-describedby="timeline-help timeline-current timeline-custom-note">
         <p id="timeline-current" class="timeline-current"></p>
         <button id="play-pause" type="button" aria-pressed="false">Play snapshots</button>

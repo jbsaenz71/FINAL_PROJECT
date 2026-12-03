@@ -84,3 +84,8 @@
 - **Asked:** Run the validation tests to confirm the app still works without changing code.
 - **Changed:** Pulled the latest updates and ran the browser validation page, isolated numeric input boundary checks, keyboard-operated snapshot selection and restoration, playback pause/resume/end/restart checks, and narrow-screen overflow check. No application code was changed.
 - **Worked:** Yes. All 92 calculation and status checks, 102 numeric boundary cases across 17 inputs, snapshot and playback checks, and the 390 px narrow-screen layout check passed. The app returned to the baseline scenario.
+
+## Stage Four diagram and timeline duration
+- **Asked:** Implement the Stage Four diagram plan while keeping the desktop layout and allowing the user to enter a slider duration up to two weeks.
+- **Changed:** Preserved the wide dashboard layout, supplied a readable narrow-screen diagram caption and load legend, and added a total duration control from 2 hr to 336 hr. The three existing independent presets use the start, nearest-hour midpoint, and endpoint; no intermediate weather is generated. Updated the specification and README.
+- **Worked:** Yes. The browser validation page passed all 92 calculation and status checks. Timeline tests covered the default, odd-hour midpoint, 336 hr endpoint, invalid duration handling, custom scenarios, and playback; responsive checks confirmed the two-column desktop layout and no horizontal overflow at a 375 px viewport.

@@ -11,6 +11,8 @@
   const statusAnnouncer = document.getElementById("status-announcer");
   const assumptionSummary = document.getElementById("assumption-summary");
   const scenarioTime = document.getElementById("scenario-time");
+  const timelineDurationInput = document.getElementById("timeline-duration");
+  const timelineDurationError = document.getElementById("timeline-duration-error");
   const timelineCurrent = document.getElementById("timeline-current");
   const timelineCustomNote = document.getElementById("timeline-custom-note");
   const playbackButton = document.getElementById("play-pause");
@@ -18,11 +20,12 @@
   const diagramUnavailable = document.getElementById("diagram-unavailable");
   const diagramDescription = document.getElementById("diagram-description");
   const diagramLegend = document.getElementById("diagram-legend");
+  const diagramMobileCaption = document.getElementById("diagram-mobile-caption");
   const poleBody = document.getElementById("pole-body");
   const foundationShape = document.getElementById("foundation-shape");
+  let timelineDurationHours = Number(timelineDurationInput.value);
   const snapshots = [
     {
-      time: 0,
       label: "Baseline weather example",
       input: {
         windSpeed: 20,
@@ -48,7 +51,6 @@
       }
     },
     {
-      time: 1,
       label: "Snow, ice, and earthquake example",
       input: {
         windSpeed: 0,
@@ -74,7 +76,6 @@
       }
     },
     {
-      time: 2,
       label: "Combined-load example",
       input: {
         windSpeed: 30,
@@ -365,6 +366,8 @@
     foundationDimensions.textContent =
       `${formatFixed(scenario.foundationWidth, 1)} ft wide × ${formatFixed(scenario.foundationDepth, 1)} ft below grade`;
     foundationDimensions.setAttribute("y", String(bottom + 31));
+    diagramMobileCaption.textContent =
+      `${scenario.material} pole, ${formatWhole(scenario.exposedHeight, "ft")} exposed height; ${scenario.foundation} foundation, ${formatFixed(scenario.foundationWidth, 1)} ft wide × ${formatFixed(scenario.foundationDepth, 1)} ft below grade. Schematic dimensions only.`;
     diagramDescription.textContent = [
       `${scenario.material} pole with ${scenario.foundation} foundation, shown as a simplified cross-section through the ground. Foundation dimensions are ${formatFixed(scenario.foundationWidth, 1)} ft wide by ${formatFixed(scenario.foundationDepth, 1)} ft below grade and affect the schematic only, not the calculations.`,
       `Exposed height: ${formatWhole(scenario.exposedHeight, "ft")}. Horizontal loads act to the right at pole midheight; vertical loads act downward at the attachment area.`,
@@ -375,15 +378,52 @@
     diagramVisual.hidden = false;
   }
 
+  function getSnapshotTime(index) {
+    if (index === 0) {
+      return 0;
+    }
+    if (index === snapshots.length - 1) {
+      return timelineDurationHours;
+    }
+    return Math.round(timelineDurationHours / 2);
+  }
+
   function updateTimelineDisplay() {
     const snapshot = snapshots[selectedSnapshotIndex];
-    scenarioTime.value = String(snapshot.time);
-    scenarioTime.setAttribute("aria-valuetext", `${snapshot.time} hr, ${snapshot.label}`);
-    timelineCurrent.textContent = `${snapshot.time} hr — ${snapshot.label}`;
+    const snapshotTime = getSnapshotTime(selectedSnapshotIndex);
+    scenarioTime.value = String(selectedSnapshotIndex);
+    scenarioTime.setAttribute(
+      "aria-valuetext",
+      `Snapshot ${selectedSnapshotIndex + 1} of ${snapshots.length}, ${snapshotTime} hr, ${snapshot.label}`
+    );
+    timelineCurrent.textContent = `${snapshotTime} hr — ${snapshot.label}`;
     timelineCustomNote.hidden = !isCustomScenario;
     if (isCustomScenario) {
       timelineCustomNote.textContent =
-        `Custom scenario based on ${snapshot.time} hr. Selecting another time restores its preset values.`;
+        `Custom scenario based on ${snapshotTime} hr. Selecting another snapshot restores its preset values.`;
+    }
+  }
+
+  function updateTimelineDuration() {
+    const valid = timelineDurationInput.value !== "" &&
+      timelineDurationInput.validity.valid;
+    timelineDurationInput.setAttribute("aria-invalid", String(!valid));
+    timelineDurationError.textContent = valid
+      ? ""
+      : "Enter a whole number of hours from 2 to 336.";
+    scenarioTime.disabled = !valid;
+    playbackButton.disabled = !valid;
+
+    if (!valid) {
+      pausePlayback("Playback paused because the timeline duration is invalid.");
+      return;
+    }
+
+    const newDuration = timelineDurationInput.valueAsNumber;
+    if (newDuration !== timelineDurationHours) {
+      pausePlayback("Playback paused because the timeline duration changed.");
+      timelineDurationHours = newDuration;
+      updateTimelineDisplay();
     }
   }
 
@@ -523,6 +563,8 @@
   scenarioTime.addEventListener("change", () => {
     render(true);
   });
+
+  timelineDurationInput.addEventListener("input", updateTimelineDuration);
 
   playbackButton.addEventListener("click", () => {
     if (playbackTimer === null) {
