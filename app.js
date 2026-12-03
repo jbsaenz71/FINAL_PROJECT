@@ -16,6 +16,8 @@
   const timelineCurrent = document.getElementById("timeline-current");
   const timelineCustomNote = document.getElementById("timeline-custom-note");
   const playbackButton = document.getElementById("play-pause");
+  const failureSummary = document.getElementById("failure-summary");
+  const failureInspectButton = document.getElementById("failure-inspect");
   const diagramVisual = document.getElementById("diagram-visual");
   const diagramUnavailable = document.getElementById("diagram-unavailable");
   const diagramDescription = document.getElementById("diagram-description");
@@ -24,6 +26,13 @@
   const poleBody = document.getElementById("pole-body");
   const foundationShape = document.getElementById("foundation-shape");
   let timelineDurationHours = Number(timelineDurationInput.value);
+  let selectedTimeHours = 0;
+  let timelineScenario = null;
+  let isCustomScenario = false;
+  let playbackTimer = null;
+  let firstThresholdTime = null;
+  let firstThresholdUtilization = null;
+  let thresholdDurationCache = null;
   const snapshots = [
     {
       label: "Baseline weather example",
@@ -102,20 +111,27 @@
     }
   ];
   const diagramLoads = [
-    { key: "wind", label: "Wind force", output: "windForce", unit: "lbf", direction: "right at pole midheight", swatch: "legend-wind" },
-    { key: "lateral", label: "Additional lateral load", input: "additionalLateral", unit: "lbf", direction: "right at pole midheight", swatch: "legend-lateral" },
-    { key: "seismic", label: "Horizontal seismic load", output: "seismicForce", unit: "lbf", direction: "right at pole midheight", swatch: "legend-seismic" },
-    { key: "rain", label: "Retained-rain weight", output: "rainWeight", unit: "lbf", direction: "down at the attachment area", swatch: "legend-rain" },
-    { key: "snow", label: "Snow weight", output: "snowWeight", unit: "lbf", direction: "down at the attachment area", swatch: "legend-snow" },
-    { key: "ice", label: "Ice weight", output: "iceWeight", unit: "lbf", direction: "down at the attachment area", swatch: "legend-ice" },
-    { key: "vertical", label: "Additional vertical load", input: "additionalVertical", unit: "lbf", direction: "down at the attachment area", swatch: "legend-vertical" }
+    { key: "wind", label: "Wind force", output: "windForce", unit: "lbf", direction: "right at pole midheight" },
+    { key: "lateral", label: "Additional lateral load", input: "additionalLateral", unit: "lbf", direction: "right at pole midheight" },
+    { key: "seismic", label: "Horizontal seismic load", output: "seismicForce", unit: "lbf", direction: "right at pole midheight" },
+    { key: "rain", label: "Rain weight", output: "rainWeight", unit: "lbf", direction: "down at the attachment area" },
+    { key: "snow", label: "Snow weight", output: "snowWeight", unit: "lbf", direction: "down at the attachment area" },
+    { key: "ice", label: "Ice weight", output: "iceWeight", unit: "lbf", direction: "down at the attachment area" },
+    { key: "vertical", label: "Additional vertical load", input: "additionalVertical", unit: "lbf", direction: "down at the attachment area" }
   ];
   const errorByField = new Map();
-  let selectedSnapshotIndex = 0;
-  let isCustomScenario = false;
-  let playbackTimer = null;
 
   const fieldInputs = Array.from(form.querySelectorAll("[data-scenario-field]"));
+  const timelineGeneratedFields = new Set();
+  const originalSteps = new Map();
+  for (const control of fieldInputs) {
+    if (control.type === "number") {
+      originalSteps.set(control, control.step);
+    }
+  }
+  for (const control of form.querySelectorAll('input[type="range"][data-sync-target]')) {
+    originalSteps.set(control, control.step);
+  }
 
   function setFieldError(control, message) {
     const error = document.getElementById(control.dataset.error);
@@ -151,7 +167,8 @@
     const value = Number(raw);
     const min = Number(control.min);
     const max = Number(control.max);
-    const step = Number(control.step);
+    const field = control.dataset.scenarioField;
+    const step = Number(originalSteps.get(control) || control.step);
     if (!Number.isFinite(value)) {
       setFieldError(control, "Enter a valid number.");
       return null;
@@ -160,10 +177,12 @@
       setFieldError(control, `Enter a value from ${min} to ${max} ${control.dataset.unit}.`);
       return null;
     }
-    const stepCount = (value - min) / step;
-    if (Math.abs(stepCount - Math.round(stepCount)) > 1e-8) {
-      setFieldError(control, `Use increments of ${step} ${control.dataset.unit}.`);
-      return null;
+    if (!timelineGeneratedFields.has(field)) {
+      const stepCount = (value - min) / step;
+      if (Math.abs(stepCount - Math.round(stepCount)) > 1e-8) {
+        setFieldError(control, `Use increments of ${step} ${control.dataset.unit}.`);
+        return null;
+      }
     }
 
     setFieldError(control, "");
@@ -179,6 +198,11 @@
         valid = false;
       } else {
         scenario[control.dataset.scenarioField] = value;
+      }
+    }
+    if (valid && timelineScenario) {
+      for (const field of timelineGeneratedFields) {
+        scenario[field] = timelineScenario[field];
       }
     }
     return { scenario, valid };
@@ -258,6 +282,11 @@
       const definition = document.createElement("dd");
       term.textContent = labels[key];
       if (typeof value === "number") {
+        if (timelineGeneratedFields.has(key)) {
+          definition.textContent = `${formatFixed(value, 2)} ${units[key]}`;
+          summary.append(term, definition);
+          continue;
+        }
         const precision = key === "dragCoefficient" ? 1 :
           key === "airTemperature" || key === "windSpeed" ||
           key === "projectedArea" || key === "rainArea" ||
@@ -321,6 +350,8 @@
       const value = load.output ? output[load.output] : scenario[load.input];
       const arrow = document.getElementById(`diagram-arrow-${load.key}`);
       arrow.toggleAttribute("hidden", value === 0);
+      document.getElementById(`diagram-value-${load.key}`).textContent =
+        formatWhole(value, load.unit);
       if (value === 0) {
         continue;
       }
@@ -329,7 +360,7 @@
       const item = document.createElement("li");
       const swatch = document.createElement("span");
       const description = document.createElement("span");
-      swatch.className = `legend-swatch ${load.swatch}`;
+      swatch.className = "legend-swatch";
       swatch.setAttribute("aria-hidden", "true");
       description.textContent =
         `${load.label}: ${formatWhole(value, load.unit)}; acts ${load.direction}.`;
@@ -378,30 +409,200 @@
     diagramVisual.hidden = false;
   }
 
-  function getSnapshotTime(index) {
-    if (index === 0) {
-      return 0;
+  function getSnapshotTimes(duration = timelineDurationHours) {
+    return [0, Math.round(duration / 2), duration];
+  }
+
+  function formatTimelineTime(value) {
+    return `${formatFixed(value, 1)} hr`;
+  }
+
+  function getSnapshotIndexAtTime(time, duration = timelineDurationHours) {
+    return getSnapshotTimes(duration).findIndex(snapshotTime =>
+      Math.abs(snapshotTime - time) < 1e-8
+    );
+  }
+
+  function interpolateScenario(start, end, fraction) {
+    const scenario = {};
+    for (const [field, startValue] of Object.entries(start)) {
+      const endValue = end[field];
+      scenario[field] = typeof startValue === "number"
+        ? startValue + (endValue - startValue) * fraction
+        : startValue;
     }
-    if (index === snapshots.length - 1) {
-      return timelineDurationHours;
+    return scenario;
+  }
+
+  function getScenarioAtTime(time, duration = timelineDurationHours) {
+    const snapshotTimes = getSnapshotTimes(duration);
+    const exactIndex = getSnapshotIndexAtTime(time, duration);
+    if (exactIndex !== -1) {
+      return snapshots[exactIndex].input;
     }
-    return Math.round(timelineDurationHours / 2);
+
+    const segmentIndex = time < snapshotTimes[1] ? 0 : 1;
+    const segmentStart = snapshotTimes[segmentIndex];
+    const segmentEnd = snapshotTimes[segmentIndex + 1];
+    const fraction = (time - segmentStart) / (segmentEnd - segmentStart);
+    return interpolateScenario(
+      snapshots[segmentIndex].input,
+      snapshots[segmentIndex + 1].input,
+      fraction
+    );
+  }
+
+  function setFieldStep(field, generated) {
+    const control = fieldInputs.find(input => input.dataset.scenarioField === field);
+    if (!control || control.type !== "number") {
+      return;
+    }
+
+    const step = generated ? "any" : originalSteps.get(control);
+    control.step = step;
+    const pairedRange = form.querySelector(`[data-sync-target="${control.id}"]`);
+    if (pairedRange) {
+      pairedRange.step = generated ? "any" : originalSteps.get(pairedRange);
+    }
+  }
+
+  function formatTimelineInput(value) {
+    return String(Number(value.toFixed(2)));
+  }
+
+  function populateTimelineScenario(scenario) {
+    timelineScenario = scenario;
+    timelineGeneratedFields.clear();
+    for (const control of fieldInputs) {
+      const field = control.dataset.scenarioField;
+      const value = scenario[field];
+      if (control.type === "number") {
+        timelineGeneratedFields.add(field);
+        setFieldStep(field, true);
+        control.value = formatTimelineInput(value);
+      } else {
+        control.value = String(value);
+      }
+    }
+    for (const range of form.querySelectorAll('input[type="range"][data-sync-target]')) {
+      const target = document.getElementById(range.dataset.syncTarget);
+      range.value = target.value;
+    }
+  }
+
+  function updateTimelineMarkers() {
+    const markerTimes = getSnapshotTimes();
+    const markerIds = ["timeline-start-marker", "timeline-middle-marker", "timeline-end-marker"];
+    markerIds.forEach((id, index) => {
+      document.getElementById(id).textContent =
+        `${formatTimelineTime(markerTimes[index])} — ${snapshots[index].label}`;
+    });
   }
 
   function updateTimelineDisplay() {
-    const snapshot = snapshots[selectedSnapshotIndex];
-    const snapshotTime = getSnapshotTime(selectedSnapshotIndex);
-    scenarioTime.value = String(selectedSnapshotIndex);
+    const snapshotTimes = getSnapshotTimes();
+    const exactIndex = getSnapshotIndexAtTime(selectedTimeHours);
+    let positionLabel;
+    if (exactIndex !== -1) {
+      positionLabel = snapshots[exactIndex].label;
+    } else {
+      const segmentIndex = selectedTimeHours < snapshotTimes[1] ? 0 : 1;
+      positionLabel =
+        `interpolated between ${snapshots[segmentIndex].label} and ${snapshots[segmentIndex + 1].label}`;
+    }
+
+    scenarioTime.value = selectedTimeHours.toFixed(1);
     scenarioTime.setAttribute(
       "aria-valuetext",
-      `Snapshot ${selectedSnapshotIndex + 1} of ${snapshots.length}, ${snapshotTime} hr, ${snapshot.label}`
+      `${formatTimelineTime(selectedTimeHours)}, ${positionLabel}${isCustomScenario ? ", custom scenario" : ""}`
     );
-    timelineCurrent.textContent = `${snapshotTime} hr — ${snapshot.label}`;
+    timelineCurrent.textContent = `${formatTimelineTime(selectedTimeHours)} — ${positionLabel}`;
     timelineCustomNote.hidden = !isCustomScenario;
     if (isCustomScenario) {
       timelineCustomNote.textContent =
-        `Custom scenario based on ${snapshotTime} hr. Selecting another snapshot restores its preset values.`;
+        `Custom scenario at ${formatTimelineTime(selectedTimeHours)}. Other generated values remain interpolated; moving the timeline restores the generated scenario at the new time.`;
     }
+  }
+
+  function setTimelinePosition(time, announce) {
+    selectedTimeHours = Math.max(0, Math.min(timelineDurationHours, Math.round(time * 10) / 10));
+    const snapshotIndex = getSnapshotIndexAtTime(selectedTimeHours);
+    if (snapshotIndex !== -1) {
+      loadSnapshot(snapshotIndex, announce);
+      return;
+    }
+
+    isCustomScenario = false;
+    populateTimelineScenario(getScenarioAtTime(selectedTimeHours));
+    updateTimelineDisplay();
+    render(announce);
+  }
+
+  function mapTimeToDuration(time, oldDuration, newDuration) {
+    const oldTimes = getSnapshotTimes(oldDuration);
+    const newTimes = getSnapshotTimes(newDuration);
+    const exactIndex = getSnapshotIndexAtTime(time, oldDuration);
+    if (exactIndex !== -1) {
+      return newTimes[exactIndex];
+    }
+
+    const segmentIndex = time < oldTimes[1] ? 0 : 1;
+    const oldStart = oldTimes[segmentIndex];
+    const oldEnd = oldTimes[segmentIndex + 1];
+    const newStart = newTimes[segmentIndex];
+    const newEnd = newTimes[segmentIndex + 1];
+    const fraction = (time - oldStart) / (oldEnd - oldStart);
+    return Math.round((newStart + fraction * (newEnd - newStart)) * 10) / 10;
+  }
+
+  function findFirstThresholdTime() {
+    if (thresholdDurationCache === timelineDurationHours) {
+      return firstThresholdTime === null
+        ? null
+        : { time: firstThresholdTime, utilization: firstThresholdUtilization };
+    }
+
+    const tickCount = Math.round(timelineDurationHours * 10);
+    firstThresholdTime = null;
+    firstThresholdUtilization = null;
+    for (let tick = 0; tick <= tickCount; tick += 1) {
+      const time = tick / 10;
+      const output = window.PowerlineLoadCalculations.calculateScenario(
+        getScenarioAtTime(time)
+      );
+      if (output.utilization >= 1) {
+        firstThresholdTime = time;
+        firstThresholdUtilization = output.utilization;
+        break;
+      }
+    }
+    thresholdDurationCache = timelineDurationHours;
+    return firstThresholdTime === null
+      ? null
+      : { time: firstThresholdTime, utilization: firstThresholdUtilization };
+  }
+
+  function renderFailureSection() {
+    if (timelineDurationInput.value === "" || !timelineDurationInput.validity.valid) {
+      failureSummary.textContent =
+        "Correct the total timeline duration to calculate the illustrative limit crossing.";
+      failureInspectButton.hidden = true;
+      return;
+    }
+
+    const crossing = findFirstThresholdTime();
+    if (crossing === null) {
+      failureSummary.textContent =
+        `The interpolated preset timeline does not reach or exceed combined utilization of 1.000 unitless within ${formatWhole(timelineDurationHours, "hr")}.`;
+      failureInspectButton.hidden = true;
+      return;
+    }
+
+    failureSummary.textContent =
+      `On the interpolated preset timeline, combined utilization first reaches or exceeds 1.000 unitless at ${formatTimelineTime(crossing.time)} (the value at that slider position is ${formatUtilization(crossing.utilization)}). This is an illustrative model threshold, not a prediction of actual pole failure, leaning, or falling.`;
+    failureInspectButton.textContent =
+      `Inspect ${formatTimelineTime(crossing.time)} on the preset timeline`;
+    failureInspectButton.hidden = false;
   }
 
   function updateTimelineDuration() {
@@ -416,21 +617,43 @@
 
     if (!valid) {
       pausePlayback("Playback paused because the timeline duration is invalid.");
+      renderFailureSection();
       return;
     }
 
     const newDuration = timelineDurationInput.valueAsNumber;
     if (newDuration !== timelineDurationHours) {
       pausePlayback("Playback paused because the timeline duration changed.");
+      const oldDuration = timelineDurationHours;
+      const newTime = mapTimeToDuration(selectedTimeHours, oldDuration, newDuration);
       timelineDurationHours = newDuration;
-      updateTimelineDisplay();
+      scenarioTime.max = String(newDuration);
+      thresholdDurationCache = null;
+      updateTimelineMarkers();
+      if (isCustomScenario) {
+        selectedTimeHours = newTime;
+        scenarioTime.value = selectedTimeHours.toFixed(1);
+        updateTimelineDisplay();
+        render(false);
+      } else {
+        setTimelinePosition(newTime, false);
+      }
     }
+    renderFailureSection();
   }
 
   function loadSnapshot(index, announce) {
-    selectedSnapshotIndex = Math.max(0, Math.min(snapshots.length - 1, index));
+    const snapshotIndex = Math.max(0, Math.min(snapshots.length - 1, index));
+    selectedTimeHours = getSnapshotTimes()[snapshotIndex];
     isCustomScenario = false;
-    const snapshot = snapshots[selectedSnapshotIndex];
+    timelineScenario = null;
+    timelineGeneratedFields.clear();
+    for (const control of fieldInputs) {
+      if (control.type === "number") {
+        setFieldStep(control.dataset.scenarioField, false);
+      }
+    }
+    const snapshot = snapshots[snapshotIndex];
     for (const control of fieldInputs) {
       control.value = String(snapshot.input[control.dataset.scenarioField]);
     }
@@ -440,10 +663,11 @@
     }
     updateTimelineDisplay();
     render(announce);
+    renderFailureSection();
   }
 
   function setPlaybackState(playing, message) {
-    playbackButton.textContent = playing ? "Pause snapshots" : "Play snapshots";
+    playbackButton.textContent = playing ? "Pause timeline" : "Play timeline";
     playbackButton.setAttribute("aria-pressed", String(playing));
     document.getElementById("playback-status").textContent = message;
   }
@@ -457,17 +681,21 @@
   }
 
   function startPlayback() {
-    if (selectedSnapshotIndex === snapshots.length - 1) {
-      loadSnapshot(0, false);
+    if (selectedTimeHours >= timelineDurationHours) {
+      setTimelinePosition(0, false);
     }
-    setPlaybackState(true, "Playing the hypothetical snapshots.");
+    setPlaybackState(true, "Playing the interpolated timeline.");
     playbackTimer = window.setInterval(() => {
-      const nextIndex = selectedSnapshotIndex + 1;
-      loadSnapshot(nextIndex, true);
-      if (nextIndex === snapshots.length - 1) {
-        pausePlayback("Last snapshot reached; playback stopped.");
+      const increment = Math.max(0.1, timelineDurationHours / 60);
+      const nextTime = Math.min(
+        timelineDurationHours,
+        Math.round((selectedTimeHours + increment) * 10) / 10
+      );
+      setTimelinePosition(nextTime, false);
+      if (nextTime >= timelineDurationHours) {
+        pausePlayback("Timeline end reached; playback stopped.");
       }
-    }, 1400);
+    }, 250);
   }
 
   function updateOverlapWarning(scenario) {
@@ -495,7 +723,12 @@
     const value = Number(changedControl.value);
     const min = Number(changedControl.min);
     const max = Number(changedControl.max);
-    const step = Number(changedControl.step);
+    const field = target.dataset.scenarioField;
+    if (timelineGeneratedFields.has(field)) {
+      target.value = changedControl.value;
+      return;
+    }
+    const step = Number(originalSteps.get(changedControl) || changedControl.step);
     const stepCount = (value - min) / step;
     if (
       Number.isFinite(value) &&
@@ -526,6 +759,7 @@
       diagramDescription.textContent = "";
       overlapWarning.hidden = true;
       inputOverlapWarning.hidden = true;
+      renderFailureSection();
       return;
     }
 
@@ -540,14 +774,23 @@
     renderDiagram(scenario, output);
     updateOverlapWarning(scenario);
     results.hidden = false;
+    renderFailureSection();
   }
 
   function handleScenarioEdit(event, announce) {
+    const syncedTarget = event.target.dataset.syncTarget &&
+      document.getElementById(event.target.dataset.syncTarget);
+    const editedField = event.target.dataset.scenarioField ||
+      (syncedTarget && syncedTarget.dataset.scenarioField);
     syncPairedControl(event.target);
     if (event.target.hasAttribute("data-scenario-field") ||
       event.target.hasAttribute("data-sync-target")) {
       pausePlayback("Playback paused because the inputs changed.");
       isCustomScenario = true;
+      if (editedField && timelineGeneratedFields.has(editedField)) {
+        timelineGeneratedFields.delete(editedField);
+        setFieldStep(editedField, false);
+      }
       updateTimelineDisplay();
     }
     render(announce);
@@ -558,7 +801,7 @@
 
   scenarioTime.addEventListener("input", () => {
     pausePlayback("Playback paused by changing the selected snapshot.");
-    loadSnapshot(Number(scenarioTime.value), false);
+    setTimelinePosition(scenarioTime.valueAsNumber, false);
   });
   scenarioTime.addEventListener("change", () => {
     render(true);
@@ -579,5 +822,16 @@
     loadSnapshot(0, true);
   });
 
+  failureInspectButton.addEventListener("click", () => {
+    if (firstThresholdTime !== null) {
+      pausePlayback("Playback paused to inspect the illustrative limit crossing.");
+      setTimelinePosition(firstThresholdTime, false);
+      scenarioTime.focus();
+    }
+  });
+
+  timelineDurationInput.max = "336";
+  scenarioTime.max = String(timelineDurationHours);
+  updateTimelineMarkers();
   loadSnapshot(0, false);
 })();

@@ -275,7 +275,8 @@
     }
 
     .diagram-card,
-    .timeline-card {
+    .failure-card,
+    .equations {
       grid-column: 1 / -1;
     }
 
@@ -344,46 +345,8 @@
       display: none;
     }
 
-    .arrow-wind line,
-    .legend-wind {
+    .diagram-arrow line {
       stroke: #075985;
-      background: #075985;
-    }
-
-    .arrow-lateral line,
-    .legend-lateral {
-      stroke: #9a3412;
-      background: #9a3412;
-    }
-
-    .arrow-seismic line,
-    .legend-seismic {
-      stroke: #6d28d9;
-      background: #6d28d9;
-    }
-
-    .arrow-rain line,
-    .legend-rain {
-      stroke: #166534;
-      background: #166534;
-    }
-
-    .arrow-snow line,
-    .legend-snow {
-      stroke: #0369a1;
-      background: #0369a1;
-    }
-
-    .arrow-ice line,
-    .legend-ice {
-      stroke: #0e7490;
-      background: #0e7490;
-    }
-
-    .arrow-vertical line,
-    .legend-vertical {
-      stroke: #334155;
-      background: #334155;
     }
 
     .diagram-legend {
@@ -406,6 +369,15 @@
       height: 0.25rem;
       margin-top: 0.65rem;
       border-radius: 999px;
+      background: #075985;
+    }
+
+    .diagram-arrow .load-title {
+      font-weight: 700;
+    }
+
+    .diagram-arrow .load-value {
+      font-size: 12px;
     }
 
     .timeline-controls {
@@ -433,6 +405,27 @@
     .timeline-current,
     .timeline-custom-note {
       grid-column: 1 / -1;
+    }
+
+    #timeline-section h2 {
+      margin-block: 1rem 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    .timeline-markers {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.9rem;
+    }
+
+    .timeline-markers li {
+      padding-top: 0.35rem;
+      border-top: 2px solid #94a3b8;
     }
 
     #scenario-time {
@@ -502,10 +495,6 @@
       cursor: pointer;
     }
 
-    .equations {
-      grid-column: 1 / -1;
-    }
-
     .equations li {
       margin-block: 0.6rem;
       overflow-wrap: anywhere;
@@ -525,12 +514,12 @@
         grid-template-columns: 1fr;
       }
 
-      .equations {
+      .equations,
+      .failure-card {
         grid-column: auto;
       }
 
-      .diagram-card,
-      .timeline-card {
+      .diagram-card {
         grid-column: auto;
       }
 
@@ -552,7 +541,8 @@
         margin-bottom: 0.5rem;
       }
 
-      .timeline-controls {
+      .timeline-controls,
+      .timeline-markers {
         grid-template-columns: 1fr;
       }
 
@@ -802,33 +792,15 @@
 
     <section id="diagram-section" class="card diagram-card" aria-labelledby="diagram-heading">
       <h2 id="diagram-heading">Pole and foundation diagram</h2>
-      <p>Arrow directions distinguish loads; arrow lengths and foundation dimensions are schematic and not to scale. The labeled values are the calculated loads.</p>
+      <p>Arrow directions distinguish loads; arrow lengths and foundation dimensions are schematic and not to scale. The labeled values are load magnitudes.</p>
       <p id="diagram-unavailable" class="validation-summary" hidden>The diagram is unavailable until all inputs are valid.</p>
       <div id="diagram-visual" class="diagram-visual">
         <svg id="load-diagram" viewBox="0 0 900 500" role="img" aria-labelledby="diagram-title" aria-describedby="diagram-description">
           <title id="diagram-title">Illustrative pole and foundation load diagram</title>
           <desc id="diagram-description"></desc>
           <defs>
-            <marker id="arrowhead-wind" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+            <marker id="arrowhead-load" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
               <path d="M0,0 L0,6 L9,3 Z" fill="#075985"></path>
-            </marker>
-            <marker id="arrowhead-lateral" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L9,3 Z" fill="#9a3412"></path>
-            </marker>
-            <marker id="arrowhead-seismic" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L9,3 Z" fill="#6d28d9"></path>
-            </marker>
-            <marker id="arrowhead-rain" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto">
-              <path d="M0,0 L10,0 L5,9 Z" fill="#166534"></path>
-            </marker>
-            <marker id="arrowhead-snow" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto">
-              <path d="M0,0 L10,0 L5,9 Z" fill="#0369a1"></path>
-            </marker>
-            <marker id="arrowhead-ice" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto">
-              <path d="M0,0 L10,0 L5,9 Z" fill="#0e7490"></path>
-            </marker>
-            <marker id="arrowhead-vertical" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto">
-              <path d="M0,0 L10,0 L5,9 Z" fill="#334155"></path>
             </marker>
             <marker id="arrowhead-dimension" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
               <path d="M0,0 L8,4 L0,8 Z" fill="#475569"></path>
@@ -844,57 +816,75 @@
           <text id="diagram-midpoint-label" x="555" y="215">H/2 application level</text>
           <text id="diagram-foundation-label" x="450" y="452" text-anchor="middle">Foundation</text>
           <text id="diagram-foundation-dimensions" x="450" y="470" text-anchor="middle"></text>
-          <g id="diagram-arrow-wind" class="diagram-arrow arrow-wind">
-            <line x1="100" y1="235" x2="170" y2="235" marker-end="url(#arrowhead-wind)"></line>
-            <text x="135" y="265" text-anchor="middle">Wind force</text>
+          <g id="diagram-arrow-wind" class="diagram-arrow">
+            <line x1="100" y1="235" x2="170" y2="235" marker-end="url(#arrowhead-load)"></line>
+            <text id="diagram-label-wind" class="load-title" x="135" y="195" text-anchor="middle">Wind force</text>
+            <text id="diagram-value-wind" class="load-value" x="135" y="215" text-anchor="middle"></text>
           </g>
-          <g id="diagram-arrow-lateral" class="diagram-arrow arrow-lateral">
-            <line x1="220" y1="235" x2="290" y2="235" marker-end="url(#arrowhead-lateral)"></line>
-            <text x="255" y="265" text-anchor="middle">Additional lateral</text>
+          <g id="diagram-arrow-lateral" class="diagram-arrow">
+            <line x1="220" y1="235" x2="290" y2="235" marker-end="url(#arrowhead-load)"></line>
+            <text id="diagram-label-lateral" class="load-title" x="255" y="195" text-anchor="middle">Additional lateral load</text>
+            <text id="diagram-value-lateral" class="load-value" x="255" y="215" text-anchor="middle"></text>
           </g>
-          <g id="diagram-arrow-seismic" class="diagram-arrow arrow-seismic">
-            <line x1="340" y1="235" x2="420" y2="235" marker-end="url(#arrowhead-seismic)"></line>
-            <text x="380" y="265" text-anchor="middle">Seismic load</text>
+          <g id="diagram-arrow-seismic" class="diagram-arrow">
+            <line x1="640" y1="235" x2="710" y2="235" marker-end="url(#arrowhead-load)"></line>
+            <text id="diagram-label-seismic" class="load-title" x="675" y="195" text-anchor="middle">Horizontal seismic load</text>
+            <text id="diagram-value-seismic" class="load-value" x="675" y="215" text-anchor="middle"></text>
           </g>
-          <g id="diagram-arrow-rain" class="diagram-arrow arrow-rain">
-            <line x1="190" y1="110" x2="190" y2="155" marker-end="url(#arrowhead-rain)"></line>
-            <text x="190" y="95" text-anchor="middle">Rain</text>
+          <g id="diagram-arrow-rain" class="diagram-arrow">
+            <line x1="190" y1="110" x2="190" y2="155" marker-end="url(#arrowhead-load)"></line>
+            <text id="diagram-label-rain" class="load-title" x="190" y="60" text-anchor="middle">Rain weight</text>
+            <text id="diagram-value-rain" class="load-value" x="190" y="80" text-anchor="middle"></text>
           </g>
-          <g id="diagram-arrow-snow" class="diagram-arrow arrow-snow">
-            <line x1="325" y1="110" x2="325" y2="155" marker-end="url(#arrowhead-snow)"></line>
-            <text x="325" y="95" text-anchor="middle">Snow</text>
+          <g id="diagram-arrow-snow" class="diagram-arrow">
+            <line x1="325" y1="110" x2="325" y2="155" marker-end="url(#arrowhead-load)"></line>
+            <text id="diagram-label-snow" class="load-title" x="325" y="60" text-anchor="middle">Snow weight</text>
+            <text id="diagram-value-snow" class="load-value" x="325" y="80" text-anchor="middle"></text>
           </g>
-          <g id="diagram-arrow-ice" class="diagram-arrow arrow-ice">
-            <line x1="575" y1="110" x2="575" y2="155" marker-end="url(#arrowhead-ice)"></line>
-            <text x="575" y="95" text-anchor="middle">Ice</text>
+          <g id="diagram-arrow-ice" class="diagram-arrow">
+            <line x1="575" y1="110" x2="575" y2="155" marker-end="url(#arrowhead-load)"></line>
+            <text id="diagram-label-ice" class="load-title" x="575" y="60" text-anchor="middle">Ice weight</text>
+            <text id="diagram-value-ice" class="load-value" x="575" y="80" text-anchor="middle"></text>
           </g>
-          <g id="diagram-arrow-vertical" class="diagram-arrow arrow-vertical">
-            <line x1="710" y1="110" x2="710" y2="155" marker-end="url(#arrowhead-vertical)"></line>
-            <text x="710" y="95" text-anchor="middle">Additional vertical</text>
+          <g id="diagram-arrow-vertical" class="diagram-arrow">
+            <line x1="710" y1="110" x2="710" y2="155" marker-end="url(#arrowhead-load)"></line>
+            <text id="diagram-label-vertical" class="load-title" x="710" y="60" text-anchor="middle">Additional vertical load</text>
+            <text id="diagram-value-vertical" class="load-value" x="710" y="80" text-anchor="middle"></text>
           </g>
         </svg>
         <p id="diagram-mobile-caption" class="diagram-mobile-caption" aria-hidden="true"></p>
+        <section id="timeline-section" aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading">Scenario timeline</h2>
+          <p id="timeline-help">Slide in 0.1 hr increments through a synthetic interpolation between the three hypothetical examples. Intermediate values are educational, not measured weather or a forecast.</p>
+          <div class="timeline-controls">
+            <div class="timeline-duration-control">
+              <label for="timeline-duration">Total duration (hr)</label>
+              <input id="timeline-duration" type="number" min="2" max="336" step="1" value="2" required aria-invalid="false" aria-describedby="timeline-duration-help timeline-duration-error">
+              <small id="timeline-duration-help" class="help">Choose 2–336 whole hours (up to 14 days). The examples anchor the start, nearest-hour midpoint, and end.</small>
+              <span id="timeline-duration-error" class="field-error" role="status" aria-live="polite"></span>
+            </div>
+            <label for="scenario-time">Simulation time (hr)</label>
+            <input id="scenario-time" type="range" min="0" max="2" step="0.1" value="0" aria-describedby="timeline-help timeline-markers timeline-current timeline-custom-note">
+            <ul id="timeline-markers" class="timeline-markers" aria-label="Example points on the timeline">
+              <li id="timeline-start-marker"></li>
+              <li id="timeline-middle-marker"></li>
+              <li id="timeline-end-marker"></li>
+            </ul>
+            <p id="timeline-current" class="timeline-current"></p>
+            <button id="play-pause" type="button" aria-pressed="false">Play timeline</button>
+            <p id="playback-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+            <p id="timeline-custom-note" class="timeline-custom-note" hidden></p>
+          </div>
+        </section>
         <ul id="diagram-legend" class="diagram-legend" aria-label="Nonzero load values and directions"></ul>
       </div>
     </section>
 
-    <section id="timeline-section" class="card timeline-card" aria-labelledby="timeline-heading">
-      <h2 id="timeline-heading">Scenario timeline</h2>
-      <p id="timeline-help">Choose the total span for three separate hypothetical examples. The snapshots remain independent; intermediate weather values are not generated, and the timeline is not a forecast or a causal weather progression.</p>
-      <div class="timeline-controls">
-        <div class="timeline-duration-control">
-          <label for="timeline-duration">Total duration (hr)</label>
-          <input id="timeline-duration" type="number" min="2" max="336" step="1" value="2" required aria-invalid="false" aria-describedby="timeline-duration-help timeline-duration-error">
-          <small id="timeline-duration-help" class="help">Choose 2–336 whole hours; 336 hr equals 14 days. The middle snapshot is at the nearest whole-hour midpoint.</small>
-          <span id="timeline-duration-error" class="field-error" role="status" aria-live="polite"></span>
-        </div>
-        <label for="scenario-time">Scenario snapshot</label>
-        <input id="scenario-time" type="range" min="0" max="2" step="1" value="0" aria-describedby="timeline-help timeline-current timeline-custom-note">
-        <p id="timeline-current" class="timeline-current"></p>
-        <button id="play-pause" type="button" aria-pressed="false">Play snapshots</button>
-        <p id="playback-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
-        <p id="timeline-custom-note" class="timeline-custom-note" hidden></p>
-      </div>
+    <section class="card failure-card" aria-labelledby="failure-heading">
+      <h2 id="failure-heading">Illustrative limit crossing</h2>
+      <p id="failure-summary" role="status" aria-live="polite"></p>
+      <p>Combined utilization reaching 1.000 unitless is only this simplified model's illustrative threshold. It does not predict actual pole failure, leaning, or falling. Temporary custom edits at the selected time do not change the preset-timeline crossing.</p>
+      <button id="failure-inspect" type="button" hidden></button>
     </section>
 
     <section class="card equations" aria-labelledby="equations-heading">

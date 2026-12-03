@@ -73,7 +73,7 @@ Use US customary units consistently, with a comma separating thousands and no un
 | Bending demand and bending capacity | lbf·ft | Whole lbf·ft |
 | Vertical demand and vertical capacity | lbf | Whole lbf |
 | Heat factor and material/foundation factors | unitless | 2 decimal places |
-| Simulation time | hr | Whole hr |
+| Simulation time | hr | 0.1 hr increments |
 | Total timeline duration | hr | Whole hr |
 
 Round only the displayed value, not the underlying calculation. Use standard round-to-nearest behavior and show trailing zeroes required by the rounding rule. For example, show `24.576 lbf` before final display as `25 lbf`, `47.833 lbf` as `48 lbf`, `0.741 unitless` as `0.741 unitless`, and `57.4 lbf/ft³` unchanged. A rounding example must not be interpreted as an additional precision requirement in the formulas.
@@ -149,7 +149,7 @@ Show “within illustrative range” when \(U<0.80\), “near illustrative limit
 - Display the load-combination guidance and any applicable rain/snow/ice overlap warning near the relevant inputs and in the scenario summary.
 - Show the scenario status with text and a green, amber, or red color. Do not rely on color alone.
 - Draw a simple pole diagram with a wind/lateral arrow acting toward the right, an earthquake arrow labeled \(F_e\) acting toward the right, and separate rain, snow, ice, and additional-vertical downward-load arrows. Label the horizontal loads at \(H/2\) and the vertical loads at the top or attachment area.
-- Display the resulting load values beside their arrows or in a consistent adjacent legend, using the same units and display precision as the result summary.
+- Display the resulting load values below each arrow title, using the same units and display precision as the result summary. Give all load arrows the wind arrow's common color, line, and arrowhead style while preserving their distinct directions; do not use color to distinguish load type.
 - Draw the wind and additional lateral arrows as positive lateral demand; draw rain, snow, ice, and additional vertical loads as separate downward arrows. Do not visually merge these loads even when their numeric total is shown.
 - Keep arrow lengths schematic and explicitly not to scale; show each nonzero load's numeric value beside its distinct arrow, and hide arrows for zero-valued loads.
 - Update the diagram and compact input summary whenever valid inputs change, and keep the selected material and foundation identifiable without implying actual geometry or capacity.
@@ -168,9 +168,11 @@ Accessibility requirements:
 - Ensure status is conveyed in text as well as color. Give the pole diagram an accessible text description of the displayed loads and direction, or mark it decorative when the same information is fully available in adjacent text.
 - Maintain readable contrast, allow text zoom and reflow without loss of content or operation, and provide a way to pause the simulation. Respect reduced-motion preferences and do not rely on animation to communicate a result.
 
-Include a time-slider-controlled pole simulation using the three documented hand-worked scenarios as independent hypothetical snapshots. Provide a total-duration input in whole hours, from 2 hr through 336 hr, defaulting to 2 hr; 336 hr is 14 days. Place the presets at 0 hr, the nearest whole-hour midpoint (round half hours up), and the configured endpoint. At the default duration, these positions are 0 hr (baseline weather), 1 hr (snow, ice, and earthquake), and 2 hr (combined loads). The snapshots remain independent examples, not a forecast or causal weather progression; do not generate or imply intermediate weather conditions. Each slider position selects its preset and updates the input controls, scenario summary, calculated results, status, and diagram together. Each snapshot starts with the illustrative foundation dimensions of 4 ft width and 4 ft below-grade depth. Changing duration only changes the displayed timeline positions, not scenario inputs or load calculations.
+Include a time-slider-controlled pole simulation using the three documented hand-worked scenarios as anchor examples. Provide a total-duration input in whole hours, from 2 hr through 336 hr, defaulting to 2 hr; 336 hr is 14 days. Place the examples at 0 hr, the nearest whole-hour midpoint (round half hours up), and the configured endpoint. At the default duration, these positions are 0 hr (baseline weather), 1 hr (snow, ice, and earthquake), and 2 hr (combined loads). Allow the user to select time in 0.1 hr increments throughout the timeline, not only at the three examples. Between adjacent examples, linearly interpolate every numeric scenario input; keep categorical selections unchanged. Use the full interpolated values in calculations and show generated input and summary values to 2 decimal places. Generated values may fall between the direct-entry increments; when the user edits a generated field, restore that field's documented direct-entry increment and identify the current point as a custom scenario. Mark every intermediate scenario as synthetic and illustrative, not measured weather, a forecast, or a causal weather progression. Each slider position updates the inputs, scenario summary, calculated results, status, and diagram together. Each example starts with the illustrative foundation dimensions of 4 ft width and 4 ft below-grade depth. When duration changes, remap the current position within its current example-to-example interval so its interpolated values remain unchanged; only the timeline labels and total span change.
 
-Users may edit the inputs after selecting a snapshot. Identify the edited values as a custom scenario based on the selected snapshot; selecting another time position restores that position's preset values. Reset restores the baseline snapshot at 0 hr without changing the configured duration. Reject empty, non-integer, or out-of-range duration values with an associated error and pause or disable timeline navigation until corrected. Playback advances through the three snapshots in order, pauses on request, and stops at the last snapshot; starting playback again from the last snapshot starts from the baseline. Do not animate structural movement or imply dynamic pole response. Respect reduced-motion preferences by avoiding decorative transitions, and keep playback under explicit user control.
+Users may edit the inputs at any selected time. Identify edits as a custom scenario at that time; values in fields not edited remain the generated interpolated values. Moving the slider to another time restores that position's generated scenario. Reset restores the baseline example at 0 hr without changing the configured duration. Reject empty, non-integer, or out-of-range duration values with an associated error and pause or disable timeline navigation until corrected. Playback advances through the continuous timeline, can be paused at any point, and stops at the configured endpoint; starting playback again from the endpoint starts at the baseline. Do not animate structural movement or imply dynamic pole response.
+
+Place the timeline controls directly below the diagram in the same card. Between the timeline and equations, show the first time on the unedited interpolated preset timeline when combined utilization reaches or exceeds 1.000 unitless, at 0.1 hr timeline resolution. Include a control to inspect that timeline point. Explicitly state that this is only an illustrative model threshold, not a prediction of actual pole failure, leaning, or falling; temporary custom edits at the current time do not change the preset-timeline crossing.
 
 Show the simulation as a cross-section of the ground, with the entire pole and its foundation visible together.
 
@@ -249,10 +251,11 @@ Expected calculations:
 - Confirm that entering any combination of multiple nonzero rain, snow, and ice accumulations displays the overlap warning, while all entered values remain visible and are included only according to the stated formulas.
 - Confirm foundation width and below-grade depth accept their documented limits and increments, update the diagram and summary, and leave all calculated results unchanged.
 - Confirm changing each weather or additional-load input updates its corresponding displayed contribution, total demand, status, and diagram; resetting restores the documented example.
-- Confirm duration accepts whole hours from 2 hr through 336 hr. Verify a 2 hr span labels snapshots at 0 hr, 1 hr, and 2 hr; an odd duration rounds its midpoint up to the nearest whole hour; and a 336 hr span labels them at 0 hr, 168 hr, and 336 hr. Invalid duration values must be associated with an error and prevent timeline navigation until corrected.
-- Confirm each timeline snapshot loads its specified inputs and matching calculations, summary, status, and diagram; changing duration leaves those inputs and calculations unchanged; editing a snapshot is identified as custom; and selecting another snapshot restores its preset.
-- Confirm playback advances through snapshots in order, pauses on request, stops at the last snapshot, and restarts from the baseline when played again; verify keyboard operation and reduced-motion behavior.
-- Confirm the diagram shows distinct, correctly directed nonzero loads with values and units, hides zero-load arrows, and exposes a matching accessible description.
+- Confirm duration accepts whole hours from 2 hr through 336 hr. Verify a 2 hr span labels examples at 0.0 hr, 1.0 hr, and 2.0 hr; an odd duration rounds its midpoint up to the nearest whole hour; and a 336 hr span labels them at 0.0 hr, 168.0 hr, and 336.0 hr. Invalid duration values must be associated with an error and prevent timeline navigation until corrected.
+- Confirm slider positions between examples interpolate numeric inputs and recalculate the summary, status, loads, and diagram; generated values use full precision in calculations and display to 2 decimal places. Confirm direct edits restore the documented input increment, are identified as custom, and that moving the slider generates the values at the new time.
+- Confirm changing duration preserves the current interpolated position within its example interval; playback advances through the full timeline, pauses on request, stops at the endpoint, and restarts at the baseline when played again. Verify keyboard operation and reduced-motion behavior.
+- Confirm the timeline controls appear directly below the diagram in the same card. Confirm every visible nonzero SVG arrow has the same styling and arrowhead, a title followed by its magnitude and units, preserves its correct direction, hides when zero, and exposes a matching accessible description.
+- Confirm the limit-crossing section reports the first preset-timeline time with combined utilization at or above 1.000 unitless, updates for duration changes, and clearly disclaims physical failure, leaning, or falling predictions.
 - Confirm the full diagram, controls, and results reflow without horizontal scrolling at narrow viewports.
 
 ### Accessibility checks
@@ -276,7 +279,7 @@ This is a proposed delivery sequence, not an additional user-facing feature requ
 ### Stage One: settle implementation decisions and scaffold
 
 - Use snow and ice weight densities, labeled in lbf/ft³, so the input units match the weight formulas.
-- Use three predefined hypothetical snapshots; a configurable total duration changes only their displayed whole-hour positions, not their static scenario inputs or calculated results.
+- Use three predefined hypothetical anchor examples; linearly interpolate numeric inputs between them on a configurable timeline.
 - Use the exact drag-coefficient dropdown choices from the Inputs table and numeric input increments matching the standardized display precision.
 - Establish the application shell, responsive layout, and accessible page structure.
 
@@ -306,9 +309,10 @@ This is a proposed delivery sequence, not an additional user-facing feature requ
 
 ### Stage Five: add the timeline interaction
 
-- Implement the configurable total-duration input and three discrete whole-hour snapshot positions specified above, with an accessible slider and explicit play/pause controls.
-- Update the input values, custom-scenario notice, calculated results, status, scenario summary, and diagram together when the selected snapshot changes.
-- Keep playback ordered and predictable, stop at the final snapshot, support keyboard operation, and avoid decorative motion; do not model structural dynamics or interpolate scenarios between snapshots.
+- Implement the configurable total-duration input and continuous 0.1 hr slider, preserving the three documented examples as anchor positions and retaining their nearest-whole-hour midpoint.
+- Interpolate numeric inputs between adjacent anchors, recalculate the input summary, results, status, and diagram at every timeline position, and preserve direct-entry validation for user edits.
+- Put the timeline below the diagram, add the first illustrative utilization-threshold crossing before the equations, and standardize arrow styling and load labels.
+- Keep playback ordered and predictable, stop at the endpoint, support keyboard operation, and do not model structural dynamics.
 - Replace the timeline placeholder with the implemented timeline; do not ship implementation-stage placeholder copy.
 
 ### Stage Six: verify and deliver
