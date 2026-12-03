@@ -22,7 +22,9 @@
         additionalLateral: 100,
         additionalVertical: 500,
         material: "wood",
-        foundation: "direct-buried"
+        foundation: "direct-buried",
+        foundationWidth: 4,
+        foundationDepth: 4
       },
       expected: {
         windForce: 24.576,
@@ -33,6 +35,11 @@
         seismicForce: 0,
         bendingDemand: 2491.52,
         heatFactor: 1,
+        materialBendingFactor: 1,
+        materialVerticalFactor: 1,
+        foundationBendingFactor: 0.8,
+        referenceMomentCapacity: 10000,
+        referenceVerticalCapacity: 4000,
         momentCapacity: 8000,
         verticalCapacity: 4000,
         utilization: 0.338
@@ -59,7 +66,9 @@
         additionalLateral: 100,
         additionalVertical: 500,
         material: "wood",
-        foundation: "direct-buried"
+        foundation: "direct-buried",
+        foundationWidth: 4,
+        foundationDepth: 4
       },
       expected: {
         windForce: 0,
@@ -70,6 +79,11 @@
         seismicForce: 186.958333,
         bendingDemand: 5739.166667,
         heatFactor: 1,
+        materialBendingFactor: 1,
+        materialVerticalFactor: 1,
+        foundationBendingFactor: 0.8,
+        referenceMomentCapacity: 10000,
+        referenceVerticalCapacity: 4000,
         momentCapacity: 8000,
         verticalCapacity: 4000,
         utilization: 0.741
@@ -96,7 +110,9 @@
         additionalLateral: 200,
         additionalVertical: 1000,
         material: "wood",
-        foundation: "direct-buried"
+        foundation: "direct-buried",
+        foundationWidth: 4,
+        foundationDepth: 4
       },
       expected: {
         windForce: 69.12,
@@ -107,6 +123,11 @@
         seismicForce: 725.916667,
         bendingDemand: 24875.916667,
         heatFactor: 0.96,
+        materialBendingFactor: 1,
+        materialVerticalFactor: 1,
+        foundationBendingFactor: 0.8,
+        referenceMomentCapacity: 10000,
+        referenceVerticalCapacity: 4000,
         momentCapacity: 7680,
         verticalCapacity: 3840,
         utilization: 3.261
@@ -124,6 +145,11 @@
     ["seismicForce", "Seismic load", "lbf"],
     ["bendingDemand", "Bending demand", "lbf·ft"],
     ["heatFactor", "Heat factor", "unitless"],
+    ["materialBendingFactor", "Selected material bending factor", "unitless"],
+    ["materialVerticalFactor", "Selected material vertical factor", "unitless"],
+    ["foundationBendingFactor", "Selected foundation bending factor", "unitless"],
+    ["referenceMomentCapacity", "Reference bending capacity", "lbf·ft"],
+    ["referenceVerticalCapacity", "Reference vertical capacity", "lbf"],
     ["momentCapacity", "Bending capacity", "lbf·ft"],
     ["verticalCapacity", "Vertical capacity", "lbf"],
     ["utilization", "Combined utilization", "unitless"]
@@ -205,7 +231,9 @@
     additionalLateral: 0,
     additionalVertical: 0,
     material: "wood",
-    foundation: "direct-buried"
+    foundation: "direct-buried",
+    foundationWidth: 4,
+    foundationDepth: 4
   };
   const zeroResult = window.PowerlineLoadCalculations.calculateScenario(zeroCase);
   const zeroMetrics = [
@@ -270,6 +298,29 @@
       actual.verticalCapacity === expectedVertical
     );
   }
+
+  const baselineWithDimensions = window.PowerlineLoadCalculations.calculateScenario(cases[0].input);
+  const customDimensions = window.PowerlineLoadCalculations.calculateScenario({
+    ...cases[0].input,
+    foundationWidth: 12,
+    foundationDepth: 20
+  });
+  for (const [key, label, unit] of metrics) {
+    addRow(
+      "Foundation dimensions are schematic only",
+      label,
+      `${baselineWithDimensions[key].toFixed(6)} ${unit}`,
+      `${customDimensions[key].toFixed(6)} ${unit}`,
+      customDimensions[key] === baselineWithDimensions[key]
+    );
+  }
+  addRow(
+    "Foundation dimensions are schematic only",
+    "Status",
+    baselineWithDimensions.status,
+    customDimensions.status,
+    customDimensions.status === baselineWithDimensions.status
+  );
 
   document.getElementById("validation-summary").textContent =
     failed === 0

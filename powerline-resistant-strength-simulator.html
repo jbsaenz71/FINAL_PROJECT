@@ -714,7 +714,18 @@
               </select>
               <span id="foundation-error" class="field-error"></span>
             </div>
+            <div class="field">
+              <label for="foundation-width">Foundation width (ft)</label>
+              <input id="foundation-width" type="number" min="2" max="12" step="0.5" value="4" required data-unit="ft" data-error="foundation-width-error" data-scenario-field="foundationWidth" aria-describedby="foundation-dimensions-help foundation-width-error">
+              <span id="foundation-width-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="foundation-depth">Foundation below-grade depth (ft)</label>
+              <input id="foundation-depth" type="number" min="1" max="20" step="0.5" value="4" required data-unit="ft" data-error="foundation-depth-error" data-scenario-field="foundationDepth" aria-describedby="foundation-dimensions-help foundation-depth-error">
+              <span id="foundation-depth-error" class="field-error"></span>
+            </div>
           </div>
+          <small id="foundation-dimensions-help" class="help">Schematic dimensions only; they do not affect the load calculations or illustrative capacities. The drawing is not to engineering scale.</small>
         </fieldset>
         <div class="form-actions">
           <button id="reset-example" type="button">Reset to baseline example</button>
@@ -750,6 +761,11 @@
           </table>
         </div>
         <details open>
+          <summary>Applied model assumptions</summary>
+          <p>These selected factors and reference capacities are fixed illustrative placeholders, not measured properties or design ratings.</p>
+          <dl id="assumption-summary" class="scenario-summary"></dl>
+        </details>
+        <details open>
           <summary>Current scenario summary</summary>
           <dl id="scenario-summary" class="scenario-summary"></dl>
         </details>
@@ -758,7 +774,7 @@
 
     <section id="diagram-section" class="card diagram-card" aria-labelledby="diagram-heading">
       <h2 id="diagram-heading">Pole and foundation diagram</h2>
-      <p>Arrow directions distinguish loads; arrow lengths are schematic and not to scale. The labeled values are the calculated loads.</p>
+      <p>Arrow directions distinguish loads; arrow lengths and foundation dimensions are schematic and not to scale. The labeled values are the calculated loads.</p>
       <p id="diagram-unavailable" class="validation-summary" hidden>The diagram is unavailable until all inputs are valid.</p>
       <div id="diagram-visual" class="diagram-visual">
         <svg id="load-diagram" viewBox="0 0 900 500" role="img" aria-labelledby="diagram-title" aria-describedby="diagram-description">
@@ -799,6 +815,7 @@
           <text id="diagram-height-label" x="540" y="250">Exposed height</text>
           <text id="diagram-midpoint-label" x="555" y="215">H/2 application level</text>
           <text id="diagram-foundation-label" x="450" y="452" text-anchor="middle">Foundation</text>
+          <text id="diagram-foundation-dimensions" x="450" y="470" text-anchor="middle"></text>
           <g id="diagram-arrow-wind" class="diagram-arrow arrow-wind">
             <line x1="100" y1="235" x2="170" y2="235" marker-end="url(#arrowhead-wind)"></line>
             <text x="135" y="265" text-anchor="middle">Wind force</text>

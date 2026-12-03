@@ -12,6 +12,8 @@
     "shallow footing": 0.6,
     "reinforced footing": 1.0
   });
+  const referenceMomentCapacity = 10000;
+  const referenceVerticalCapacity = 4000;
 
   function statusFor(utilization) {
     if (!Number.isFinite(utilization) || utilization < 0) {
@@ -42,8 +44,8 @@
     const seismicForce = input.seismicCoefficient * verticalDemand;
     const bendingDemand = (windForce + input.additionalLateral + seismicForce) * input.exposedHeight / 2;
     const heatFactor = Math.max(0.5, 1 - 0.002 * Math.max(0, input.airTemperature - 70));
-    const momentCapacity = 10000 * material.bending * foundation * heatFactor;
-    const verticalCapacity = 4000 * material.vertical * heatFactor;
+    const momentCapacity = referenceMomentCapacity * material.bending * foundation * heatFactor;
+    const verticalCapacity = referenceVerticalCapacity * material.vertical * heatFactor;
     const utilization = Math.sqrt(
       (bendingDemand / momentCapacity) ** 2 +
       (verticalDemand / verticalCapacity) ** 2
@@ -58,6 +60,11 @@
       seismicForce,
       bendingDemand,
       heatFactor,
+      materialBendingFactor: material.bending,
+      materialVerticalFactor: material.vertical,
+      foundationBendingFactor: foundation,
+      referenceMomentCapacity,
+      referenceVerticalCapacity,
       momentCapacity,
       verticalCapacity,
       utilization,

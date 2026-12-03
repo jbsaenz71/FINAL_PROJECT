@@ -9,6 +9,7 @@
   const inputOverlapWarning = document.getElementById("overlap-input-warning");
   const statusValue = document.getElementById("status-value");
   const statusAnnouncer = document.getElementById("status-announcer");
+  const assumptionSummary = document.getElementById("assumption-summary");
   const scenarioTime = document.getElementById("scenario-time");
   const timelineCurrent = document.getElementById("timeline-current");
   const timelineCustomNote = document.getElementById("timeline-custom-note");
@@ -41,7 +42,9 @@
         additionalLateral: 100,
         additionalVertical: 500,
         material: "wood",
-        foundation: "direct-buried"
+        foundation: "direct-buried",
+        foundationWidth: 4,
+        foundationDepth: 4
       }
     },
     {
@@ -65,7 +68,9 @@
         additionalLateral: 100,
         additionalVertical: 500,
         material: "wood",
-        foundation: "direct-buried"
+        foundation: "direct-buried",
+        foundationWidth: 4,
+        foundationDepth: 4
       }
     },
     {
@@ -89,7 +94,9 @@
         additionalLateral: 200,
         additionalVertical: 1000,
         material: "wood",
-        foundation: "direct-buried"
+        foundation: "direct-buried",
+        foundationWidth: 4,
+        foundationDepth: 4
       }
     }
   ];
@@ -102,11 +109,6 @@
     { key: "ice", label: "Ice weight", output: "iceWeight", unit: "lbf", direction: "down at the attachment area", swatch: "legend-ice" },
     { key: "vertical", label: "Additional vertical load", input: "additionalVertical", unit: "lbf", direction: "down at the attachment area", swatch: "legend-vertical" }
   ];
-  const foundationPaths = {
-    "direct-buried": "M432 360 H468 V425 H432 Z",
-    "shallow footing": "M405 360 H495 V395 H405 Z",
-    "reinforced footing": "M385 360 H515 V415 H385 Z"
-  };
   const errorByField = new Map();
   let selectedSnapshotIndex = 0;
   let isCustomScenario = false;
@@ -221,7 +223,9 @@
       iceArea: "ft²",
       seismicCoefficient: "g/g",
       additionalLateral: "lbf",
-      additionalVertical: "lbf"
+      additionalVertical: "lbf",
+      foundationWidth: "ft",
+      foundationDepth: "ft"
     };
     const labels = {
       windSpeed: "Wind speed",
@@ -240,6 +244,8 @@
       seismicCoefficient: "Seismic coefficient",
       additionalLateral: "Additional lateral load",
       additionalVertical: "Additional vertical load",
+      foundationWidth: "Foundation width",
+      foundationDepth: "Foundation below-grade depth",
       material: "Pole material",
       foundation: "Foundation type"
     };
@@ -263,6 +269,25 @@
         definition.textContent = value;
       }
       summary.append(term, definition);
+    }
+  }
+
+  function renderAssumptions(scenario, output) {
+    const assumptions = [
+      [`${scenario.material} material bending factor`, formatFactor(output.materialBendingFactor)],
+      [`${scenario.material} material vertical factor`, formatFactor(output.materialVerticalFactor)],
+      [`${scenario.foundation} foundation bending factor`, formatFactor(output.foundationBendingFactor)],
+      ["Reference bending capacity", formatWhole(output.referenceMomentCapacity, "lbf·ft")],
+      ["Reference vertical capacity", formatWhole(output.referenceVerticalCapacity, "lbf")]
+    ];
+    assumptionSummary.replaceChildren();
+
+    for (const [label, value] of assumptions) {
+      const term = document.createElement("dt");
+      const definition = document.createElement("dd");
+      term.textContent = label;
+      definition.textContent = value;
+      assumptionSummary.append(term, definition);
     }
   }
 
@@ -312,13 +337,36 @@
     }
 
     poleBody.dataset.material = scenario.material;
-    foundationShape.setAttribute("d", foundationPaths[scenario.foundation]);
+    const centerX = 450;
+    const groundY = 360;
+    const foundationWidth = scenario.foundationWidth * 16;
+    const foundationDepth = scenario.foundationDepth * 5;
+    const left = centerX - foundationWidth / 2;
+    const right = centerX + foundationWidth / 2;
+    const bottom = groundY + foundationDepth;
+    let foundationPath;
+    if (scenario.foundation === "shallow footing") {
+      const topInset = foundationWidth * 0.12;
+      foundationPath = `M${left + topInset} ${groundY} H${right - topInset} L${right} ${bottom} H${left} Z`;
+    } else if (scenario.foundation === "reinforced footing") {
+      const stemHalfWidth = foundationWidth * 0.3;
+      const midY = groundY + foundationDepth * 0.45;
+      foundationPath = `M${centerX - stemHalfWidth} ${groundY} H${centerX + stemHalfWidth} V${midY} H${right} V${bottom} H${left} V${midY} H${centerX - stemHalfWidth} Z`;
+    } else {
+      foundationPath = `M${left} ${groundY} H${right} V${bottom} H${left} Z`;
+    }
+    foundationShape.setAttribute("d", foundationPath);
     document.getElementById("diagram-height-label").textContent =
       `Exposed height: ${formatWhole(scenario.exposedHeight, "ft")}`;
-    document.getElementById("diagram-foundation-label").textContent =
-      `${scenario.foundation} foundation (schematic)`;
+    const foundationLabel = document.getElementById("diagram-foundation-label");
+    foundationLabel.textContent = `${scenario.foundation} foundation (schematic)`;
+    foundationLabel.setAttribute("y", String(bottom + 15));
+    const foundationDimensions = document.getElementById("diagram-foundation-dimensions");
+    foundationDimensions.textContent =
+      `${formatFixed(scenario.foundationWidth, 1)} ft wide × ${formatFixed(scenario.foundationDepth, 1)} ft below grade`;
+    foundationDimensions.setAttribute("y", String(bottom + 31));
     diagramDescription.textContent = [
-      `${scenario.material} pole with ${scenario.foundation} foundation, shown as a simplified cross-section through the ground.`,
+      `${scenario.material} pole with ${scenario.foundation} foundation, shown as a simplified cross-section through the ground. Foundation dimensions are ${formatFixed(scenario.foundationWidth, 1)} ft wide by ${formatFixed(scenario.foundationDepth, 1)} ft below grade and affect the schematic only, not the calculations.`,
       `Exposed height: ${formatWhole(scenario.exposedHeight, "ft")}. Horizontal loads act to the right at pole midheight; vertical loads act downward at the attachment area.`,
       activeLoads.length ? activeLoads.join(". ") + "." : "No nonzero load arrows are shown.",
       "Arrow lengths are schematic and not to scale."
@@ -447,6 +495,7 @@
       statusAnnouncer.textContent = "";
     }
     updateResults(output, announce);
+    renderAssumptions(scenario, output);
     renderSummary(scenario);
     renderDiagram(scenario, output);
     updateOverlapWarning(scenario);

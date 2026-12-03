@@ -74,3 +74,8 @@
 - **Asked:** Pull the latest repository changes.
 - **Changed:** Pulled the latest `main` branch, including the app, calculation validation page, and updated specification; no app or specification files were changed locally.
 - **Worked:** Yes. The validation page passed all 60 documented calculation and status checks.
+
+## Stage Three and foundation dimensions
+- **Asked:** Implement the Stage Three plan while preserving the existing app, and let users change foundation dimensions.
+- **Changed:** Added a selected-factor and reference-capacity summary; added editable foundation width and below-grade depth controls, input validation, schematic resizing, snapshot defaults, and documentation. Dimensions are visual-only and do not affect calculations.
+- **Worked:** Yes. The browser validation page passed all 92 calculation and status checks. UI checks confirmed editable dimension bounds and increments, unchanged capacities, snapshot/reset behavior, error handling, slider synchronization, overlap warnings, responsive layout, and no browser console warnings or errors.

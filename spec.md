@@ -11,6 +11,7 @@ An educational web app intended for students for exploring how weather and appli
 - Apply rain, snow, ice, and additional vertical load as downward vertical demand. The model does not calculate eccentricity, torsion, or separate moment contributions from vertical loads.
 - The direct-buried, shallow-footing, and reinforced-footing selections are illustrative bending-capacity factors. They do not represent soil behavior, footing geometry, embedment, uplift, sliding, overturning, or foundation failure modes.
 - The pole cross-section and elevation are schematic. The model does not infer actual pole diameter, wall thickness, conductor geometry, structural section properties, or support-point heights.
+- User-entered foundation width and below-grade depth change only the schematic drawing. They do not change the illustrative foundation factor, capacities, or load calculations and must not imply a foundation design.
 - Snow, ice, rain, and seismic inputs describe hypothetical scenario values, not measured site conditions or required design values.
 
 ## Inputs
@@ -36,12 +37,15 @@ Show each numeric value with its US customary unit. Numeric fields should allow 
 | Additional vertical load | Number box, 0–10,000 lbf | Combined user-estimated downward pole/equipment load. Snow, ice, and rain are entered and calculated separately. |
 | Pole material | Dropdown: wood, steel, reinforced concrete | Selects an illustrative material factor. |
 | Foundation type | Dropdown: direct-buried, shallow footing, reinforced footing | Selects an illustrative foundation factor. |
+| Foundation width | Number box, 2–12 ft in 0.5 ft increments | User-selected schematic width for the selected foundation type; does not affect calculations. |
+| Foundation below-grade depth | Number box, 1–20 ft in 0.5 ft increments | User-selected schematic vertical depth below ground; does not affect calculations. |
 
-Provide a reset-to-example control. The default scenario should be described as a Northwest-oriented example only; do not imply that it represents local weather data, a design code, or a recommended installation.
+Use a default foundation width of 4 ft and below-grade depth of 4 ft for the baseline example. Provide a reset-to-example control. The default scenario should be described as a Northwest-oriented example only; do not imply that it represents local weather data, a design code, or a recommended installation.
 
 ### Input validation
 
 - Preserve the documented minimum and maximum for every numeric input and preserve the exact allowed dropdown choices.
+- Validate foundation width and below-grade depth against their documented limits and 0.5 ft increments.
 - Do not silently clamp, round, or replace an out-of-range or nonnumeric entry. Mark the associated control with an understandable error and prevent a stale or newly calculated result until every input is valid.
 - When one input is invalid or cleared, retain all other valid entries and show an empty or disabled result area rather than presenting an outdated combined utilization or status.
 - Sliders and number fields for wind speed and air temperature must display and use the same underlying value, with a change in one control immediately updating the other.
@@ -59,6 +63,7 @@ Use US customary units consistently, with a comma separating thousands and no un
 | Projected area and catch areas | ft² | Whole ft² |
 | Drag coefficient and utilization factor values | unitless | Up to 1 decimal for coefficients; 3 decimal places for combined utilization |
 | Exposed pole height | ft | Whole ft |
+| Foundation width and below-grade depth | ft | 1 decimal place |
 | Air temperature | °F | Whole °F |
 | Rain, snow, and ice accumulation | in | 1 decimal place |
 | Snow and ice weight density | lbf/ft³ | 1 decimal place |
@@ -137,7 +142,9 @@ Show “within illustrative range” when \(U<0.80\), “near illustrative limit
 
 ## Outputs
 - Show wind force, rain weight, snow weight, ice weight, horizontal seismic load, bending demand, vertical demand, assumed capacities, heat factor, and combined utilization using the standardized units and rounding in “Standardized units and rounding.”
+- Show the selected material bending and vertical factors, selected foundation bending factor, and reference capacities alongside the results. Label these as fixed illustrative assumptions, not measured properties or ratings.
 - Show the snow, ice, and seismic inputs separately in the compact input summary so the contribution of each added load is clear.
+- Show the selected foundation width and below-grade depth in the compact input summary and on the schematic; changing either dimension updates only the diagram and never changes calculated loads, capacities, or utilization.
 - Display the load-combination guidance and any applicable rain/snow/ice overlap warning near the relevant inputs and in the scenario summary.
 - Show the scenario status with text and a green, amber, or red color. Do not rely on color alone.
 - Draw a simple pole diagram with a wind/lateral arrow acting toward the right, an earthquake arrow labeled \(F_e\) acting toward the right, and separate rain, snow, ice, and additional-vertical downward-load arrows. Label the horizontal loads at \(H/2\) and the vertical loads at the top or attachment area.
@@ -160,7 +167,7 @@ Accessibility requirements:
 - Ensure status is conveyed in text as well as color. Give the pole diagram an accessible text description of the displayed loads and direction, or mark it decorative when the same information is fully available in adjacent text.
 - Maintain readable contrast, allow text zoom and reflow without loss of content or operation, and provide a way to pause the simulation. Respect reduced-motion preferences and do not rely on animation to communicate a result.
 
-Include a time-slider-controlled pole simulation using predefined hypothetical scenario snapshots at whole-hour intervals. Use the three documented hand-worked scenarios as independent snapshots at 0 hr (baseline weather), 1 hr (snow, ice, and earthquake), and 2 hr (combined loads). Label them as separate hypothetical examples, not a forecast or a causal weather progression. Each slider position selects its snapshot and updates the input controls, scenario summary, calculated results, status, and diagram together.
+Include a time-slider-controlled pole simulation using predefined hypothetical scenario snapshots at whole-hour intervals. Use the three documented hand-worked scenarios as independent snapshots at 0 hr (baseline weather), 1 hr (snow, ice, and earthquake), and 2 hr (combined loads). Label them as separate hypothetical examples, not a forecast or a causal weather progression. Each slider position selects its snapshot and updates the input controls, scenario summary, calculated results, status, and diagram together. Each snapshot starts with the illustrative foundation dimensions of 4 ft width and 4 ft below-grade depth.
 
 Users may edit the inputs after selecting a snapshot. Identify the edited values as a custom scenario based on the selected snapshot; selecting another time position restores that position's preset values. Reset restores the baseline snapshot at 0 hr. Playback advances through the snapshots in order, pauses on request, and stops at the last snapshot; starting playback again from the last snapshot starts from the baseline. Do not animate structural movement or imply dynamic pole response. Respect reduced-motion preferences by avoiding decorative transitions, and keep playback under explicit user control.
 
@@ -239,6 +246,7 @@ Expected calculations:
 - Confirm a zero catch area produces zero calculated rain, snow, or ice weight, and that zero accumulation or thickness likewise produces zero weight.
 - Confirm the status classification immediately below, exactly at, and immediately above each utilization threshold, including that equality follows the documented boundary rule.
 - Confirm that entering any combination of multiple nonzero rain, snow, and ice accumulations displays the overlap warning, while all entered values remain visible and are included only according to the stated formulas.
+- Confirm foundation width and below-grade depth accept their documented limits and increments, update the diagram and summary, and leave all calculated results unchanged.
 - Confirm changing each weather or additional-load input updates its corresponding displayed contribution, total demand, status, and diagram; resetting restores the documented example.
 - Confirm each whole-hour timeline snapshot loads its specified inputs and matching calculations, summary, status, and diagram; editing a snapshot is identified as custom, and selecting another snapshot restores its preset.
 - Confirm playback advances through snapshots in order, pauses on request, stops at the last snapshot, and restarts from the baseline when played again; verify keyboard operation and reduced-motion behavior.
@@ -256,6 +264,7 @@ Expected calculations:
 - Certifying a pole, line, or foundation as safe, code-compliant, or suitable for construction.
 - Replacing a licensed engineer, site inspection, manufacturer data, or applicable utility requirements.
 - Real material testing, pole geometry-based strength, soil or groundwater modeling, foundation design, or local code and weather lookups.
+- Using user-entered foundation dimensions to estimate capacity, soil interaction, or any real foundation performance.
 - Electrical behavior, conductor sag and clearance, dynamic gusts, fatigue, corrosion, fire, lightning, erosion, and storm damage.
 
 ## Suggested implementation plan
@@ -280,12 +289,14 @@ This is a proposed delivery sequence, not an additional user-facing feature requ
 
 - Start with the validated baseline example as the default working scenario, then connect the labeled numeric controls, synchronized wind and temperature sliders, dropdowns, input validation, reset-to-example behavior, and overlap warnings.
 - Display the calculated loads, capacities, assumptions, utilization, and text status.
+- Show the currently selected material and foundation factors and reference capacities as fixed illustrative assumptions.
 - Ensure invalid input cannot leave a stale result or status visible, and implement the specified accessible error and status announcements.
 - Replace the input and result scaffold placeholders with working controls and output as these features are completed.
 
 ### Stage Four: add the pole diagram
 
 - Draw the schematic pole and foundation with SVG, including distinct arrows and labels for each load.
+- Make the schematic foundation width and below-grade depth respond to their inputs without changing any calculations; label both dimensions and keep the drawing identified as illustrative.
 - Keep arrow lengths schematic rather than to scale, hide zero-valued loads, and provide an accessible text equivalent that names each nonzero load's direction and value.
 - Show the complete pole and selected foundation across the ground cross-section, while clearly identifying the drawing as a simplified schematic.
 - Verify the diagram and summary remain legible on narrow and wide screens and refresh together with valid input changes.
