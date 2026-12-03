@@ -104,3 +104,8 @@
 - **Asked:** Keep user-edited inputs when moving the timeline slider instead of restoring the generated scenario.
 - **Changed:** Added per-field custom overrides that persist through slider movement, playback, example anchors, and duration remapping. Unedited fields continue interpolating; reset clears overrides. Updated the README and specification.
 - **Worked:** Yes. The browser validation page passed all 92 calculation and status checks. Targeted browser checks confirmed numeric and dropdown overrides persist, unedited inputs continue interpolating, duration remapping and playback retain overrides, and reset clears them without changing the configured duration; no page errors or narrow-screen overflow.
+
+## Restore computer-screen view
+- **Asked:** Change the app back so it fits a computer screen.
+- **Changed:** Restored the shared browser preview to a 1365 × 900 pixel desktop viewport. No application source or layout rules changed; the existing two-column desktop layout fits without horizontal overflow.
+- **Worked:** Yes. The browser preview is restored to the desktop view; the browser validation page passes all 92 calculation and status checks.
