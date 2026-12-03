@@ -54,3 +54,8 @@
 - **Asked:** Include the implementation suggestions in `spec.md` and the app, then run hand calculations and validation with expected-versus-actual results.
 - **Changed:** Refined the staged plan; added an independent load calculator, validated baseline input/results UI, accessible equations and live assessment announcements, synchronized controls, range/step checks, reset behavior, and overlap warnings; added a browser validation page. The diagram and timeline remain deferred.
 - **Worked:** Yes. All 48 browser calculation/status checks passed. UI checks also passed for every numeric field's documented minimum and maximum, invalid/stale-result handling, paired controls, overlap warnings, reset, and the hand-worked scenarios.
+
+## Stage Two calculator verification
+- **Asked:** Build Stage Two, run the hand calculations and validation cases, and provide expected-versus-actual results.
+- **Changed:** Stage Two's independent calculator and hand-worked case table were already present. Extended the browser validation page with isolated zero wind/rain/snow/ice cases and steel/concrete foundation capacity checks.
+- **Worked:** Yes. All 60 calculation/status checks passed, including every documented input minimum and maximum in the interactive app; the baseline, snow/ice/seismic, and combined-load cases matched their expected values and statuses.

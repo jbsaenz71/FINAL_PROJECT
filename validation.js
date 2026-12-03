@@ -228,6 +228,49 @@
     );
   }
 
+  const isolatedZeroCases = [
+    ["Zero wind speed", { ...zeroCase, windSpeed: 0, projectedArea: 20 }, "Wind force", "windForce", "lbf"],
+    ["Zero projected area", { ...zeroCase, windSpeed: 20, projectedArea: 0 }, "Wind force", "windForce", "lbf"],
+    ["Zero rain catch area", { ...zeroCase, rainDepth: 1, rainArea: 0 }, "Rain weight", "rainWeight", "lbf"],
+    ["Zero rain accumulation", { ...zeroCase, rainDepth: 0, rainArea: 10 }, "Rain weight", "rainWeight", "lbf"],
+    ["Zero snow catch area", { ...zeroCase, snowDepth: 12, snowArea: 0 }, "Snow weight", "snowWeight", "lbf"],
+    ["Zero snow accumulation", { ...zeroCase, snowDepth: 0, snowArea: 10 }, "Snow weight", "snowWeight", "lbf"],
+    ["Zero ice catch area", { ...zeroCase, iceThickness: 1, iceArea: 0 }, "Ice weight", "iceWeight", "lbf"],
+    ["Zero ice thickness", { ...zeroCase, iceThickness: 0, iceArea: 10 }, "Ice weight", "iceWeight", "lbf"]
+  ];
+  for (const [name, input, label, key, unit] of isolatedZeroCases) {
+    const actual = window.PowerlineLoadCalculations.calculateScenario(input)[key];
+    addRow(
+      name,
+      label,
+      `0.000000 ${unit}`,
+      `${actual.toFixed(6)} ${unit}`,
+      Number.isFinite(actual) && actual === 0
+    );
+  }
+
+  const capacityCases = [
+    ["Steel with shallow footing", { ...zeroCase, material: "steel", foundation: "shallow footing" }, 9600, 6000],
+    ["Reinforced concrete with reinforced footing", { ...zeroCase, material: "reinforced concrete", foundation: "reinforced footing" }, 13000, 7200]
+  ];
+  for (const [name, input, expectedMoment, expectedVertical] of capacityCases) {
+    const actual = window.PowerlineLoadCalculations.calculateScenario(input);
+    addRow(
+      name,
+      "Bending capacity",
+      `${expectedMoment.toFixed(6)} lbf·ft`,
+      `${actual.momentCapacity.toFixed(6)} lbf·ft`,
+      actual.momentCapacity === expectedMoment
+    );
+    addRow(
+      name,
+      "Vertical capacity",
+      `${expectedVertical.toFixed(6)} lbf`,
+      `${actual.verticalCapacity.toFixed(6)} lbf`,
+      actual.verticalCapacity === expectedVertical
+    );
+  }
+
   document.getElementById("validation-summary").textContent =
     failed === 0
       ? `Passed ${passed} calculation and status checks.`
