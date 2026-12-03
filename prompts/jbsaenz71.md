@@ -44,3 +44,8 @@
 - **Asked:** Summarize the Stage One changes without building further.
 - **Changed:** Summarized the scaffold, specification decisions, hand calculations, and validation outcome; made no app or specification changes.
 - **Worked:** Yes. The requested summary was provided.
+
+## Scaffold suggestions request
+- **Asked:** Provide suggestions for the current scaffold without building anything.
+- **Changed:** Reviewed the current HTML scaffold and identified next-step UX and implementation recommendations; no app or specification behavior was changed.
+- **Worked:** Yes. Suggestions were provided without building.
