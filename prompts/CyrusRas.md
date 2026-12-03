@@ -79,3 +79,8 @@
 - **Asked:** Implement the Stage Three plan while preserving the existing app, and let users change foundation dimensions.
 - **Changed:** Added a selected-factor and reference-capacity summary; added editable foundation width and below-grade depth controls, input validation, schematic resizing, snapshot defaults, and documentation. Dimensions are visual-only and do not affect calculations.
 - **Worked:** Yes. The browser validation page passed all 92 calculation and status checks. UI checks confirmed editable dimension bounds and increments, unchanged capacities, snapshot/reset behavior, error handling, slider synchronization, overlap warnings, responsive layout, and no browser console warnings or errors.
+
+## Validation-only request
+- **Asked:** Run the validation tests to confirm the app still works without changing code.
+- **Changed:** Pulled the latest updates and ran the browser validation page, isolated numeric input boundary checks, keyboard-operated snapshot selection and restoration, playback pause/resume/end/restart checks, and narrow-screen overflow check. No application code was changed.
+- **Worked:** Yes. All 92 calculation and status checks, 102 numeric boundary cases across 17 inputs, snapshot and playback checks, and the 390 px narrow-screen layout check passed. The app returned to the baseline scenario.
