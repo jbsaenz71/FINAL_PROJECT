@@ -143,7 +143,8 @@ Show “within illustrative range” when \(U<0.80\), “near illustrative limit
 - Draw a simple pole diagram with a wind/lateral arrow acting toward the right, an earthquake arrow labeled \(F_e\) acting toward the right, and separate rain, snow, ice, and additional-vertical downward-load arrows. Label the horizontal loads at \(H/2\) and the vertical loads at the top or attachment area.
 - Display the resulting load values beside their arrows or in a consistent adjacent legend, using the same units and display precision as the result summary.
 - Draw the wind and additional lateral arrows as positive lateral demand; draw rain, snow, ice, and additional vertical loads as separate downward arrows. Do not visually merge these loads even when their numeric total is shown.
-- Update the diagram and compact input summary whenever valid inputs change, and set arrow visibility or length consistently so a zero-valued load is not misleading.
+- Keep arrow lengths schematic and explicitly not to scale; show each nonzero load's numeric value beside its distinct arrow, and hide arrows for zero-valued loads.
+- Update the diagram and compact input summary whenever valid inputs change, and keep the selected material and foundation identifiable without implying actual geometry or capacity.
 - Give the diagram an accessible text description that identifies every nonzero load direction and value, or mark it decorative only when the complete load information is presented in adjacent text.
 - Include a compact input summary and a visible note that the calculation omits important real-world behavior.
 
@@ -159,7 +160,11 @@ Accessibility requirements:
 - Ensure status is conveyed in text as well as color. Give the pole diagram an accessible text description of the displayed loads and direction, or mark it decorative when the same information is fully available in adjacent text.
 - Maintain readable contrast, allow text zoom and reflow without loss of content or operation, and provide a way to pause the simulation. Respect reduced-motion preferences and do not rely on animation to communicate a result.
 
-Include a time-slider-controlled pole simulation using predefined hypothetical scenario snapshots at whole-hour intervals. Each slider position selects an independent static scenario and recalculates its results; it does not represent dynamic pole response or measured local weather. Show the simulation as a cross-section of the ground, with the entire pole and its foundation visible together.
+Include a time-slider-controlled pole simulation using predefined hypothetical scenario snapshots at whole-hour intervals. Use the three documented hand-worked scenarios as independent snapshots at 0 hr (baseline weather), 1 hr (snow, ice, and earthquake), and 2 hr (combined loads). Label them as separate hypothetical examples, not a forecast or a causal weather progression. Each slider position selects its snapshot and updates the input controls, scenario summary, calculated results, status, and diagram together.
+
+Users may edit the inputs after selecting a snapshot. Identify the edited values as a custom scenario based on the selected snapshot; selecting another time position restores that position's preset values. Reset restores the baseline snapshot at 0 hr. Playback advances through the snapshots in order, pauses on request, and stops at the last snapshot; starting playback again from the last snapshot starts from the baseline. Do not animate structural movement or imply dynamic pole response. Respect reduced-motion preferences by avoiding decorative transitions, and keep playback under explicit user control.
+
+Show the simulation as a cross-section of the ground, with the entire pole and its foundation visible together.
 
 ## Validation
 ### Validation case 1: baseline weather example
@@ -235,6 +240,10 @@ Expected calculations:
 - Confirm the status classification immediately below, exactly at, and immediately above each utilization threshold, including that equality follows the documented boundary rule.
 - Confirm that entering any combination of multiple nonzero rain, snow, and ice accumulations displays the overlap warning, while all entered values remain visible and are included only according to the stated formulas.
 - Confirm changing each weather or additional-load input updates its corresponding displayed contribution, total demand, status, and diagram; resetting restores the documented example.
+- Confirm each whole-hour timeline snapshot loads its specified inputs and matching calculations, summary, status, and diagram; editing a snapshot is identified as custom, and selecting another snapshot restores its preset.
+- Confirm playback advances through snapshots in order, pauses on request, stops at the last snapshot, and restarts from the baseline when played again; verify keyboard operation and reduced-motion behavior.
+- Confirm the diagram shows distinct, correctly directed nonzero loads with values and units, hides zero-load arrows, and exposes a matching accessible description.
+- Confirm the full diagram, controls, and results reflow without horizontal scrolling at narrow viewports.
 
 ### Accessibility checks
 
@@ -251,7 +260,7 @@ Expected calculations:
 
 ## Suggested implementation plan
 
-This is a proposed delivery sequence, not an additional user-facing feature requirement. The repository currently contains the specification but no application code. A small client-side app using HTML, CSS, and JavaScript modules is recommended; no backend is needed for the specified behavior. Keep the calculation logic independent of the interface, and use SVG for the pole diagram.
+This is a proposed delivery sequence, not an additional user-facing feature requirement. The app is a small client-side implementation using HTML, CSS, and JavaScript; no backend is needed. Keep the calculation logic independent of the interface, and use SVG for the pole diagram.
 
 ### Stage One: settle implementation decisions and scaffold
 
@@ -277,19 +286,20 @@ This is a proposed delivery sequence, not an additional user-facing feature requ
 ### Stage Four: add the pole diagram
 
 - Draw the schematic pole and foundation with SVG, including distinct arrows and labels for each load.
-- Keep zero-valued loads from appearing as nonzero arrows and provide the required accessible text equivalent.
-- Verify the diagram and summary remain legible on narrow and wide screens.
+- Keep arrow lengths schematic rather than to scale, hide zero-valued loads, and provide an accessible text equivalent that names each nonzero load's direction and value.
+- Show the complete pole and selected foundation across the ground cross-section, while clearly identifying the drawing as a simplified schematic.
+- Verify the diagram and summary remain legible on narrow and wide screens and refresh together with valid input changes.
 - Replace the diagram placeholder with the implemented diagram; do not ship implementation-stage placeholder copy.
 
 ### Stage Five: add the timeline interaction
 
-- Implement the time slider and playback controls using the predefined scenario snapshots selected in the first stage.
-- Update the displayed inputs, calculated results, status, and diagram together as the selected time changes.
-- Include the specified time units, pause behavior, keyboard operation, and reduced-motion behavior; do not model structural dynamics.
+- Implement the whole-hour snapshots specified above with an accessible time slider and explicit play/pause controls.
+- Update the input values, custom-scenario notice, calculated results, status, scenario summary, and diagram together when the selected snapshot changes.
+- Keep playback ordered and predictable, stop at the final snapshot, support keyboard operation, and avoid decorative motion; do not model structural dynamics.
 - Replace the timeline placeholder with the implemented timeline; do not ship implementation-stage placeholder copy.
 
 ### Stage Six: verify and deliver
 
 - Run every hand-worked calculation, input-edge, overlap-warning, and status-boundary check in this specification.
-- Verify keyboard-only operation, accessible names and announcements, text alternatives, contrast, zoom/reflow, and reduced-motion behavior throughout implementation and before delivery.
-- Confirm the responsive layout and end-to-end update flow, then document how to run the app and its checks.
+- Verify keyboard-only operation, accessible names and announcements, diagram text alternatives, contrast, zoom/reflow, and reduced-motion behavior throughout implementation and before delivery.
+- Confirm responsive layout and end-to-end snapshot/playback update flow, then document how to open the app and validation page locally; no build tooling or server should be required.

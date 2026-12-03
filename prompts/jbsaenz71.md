@@ -64,3 +64,8 @@
 - **Asked:** Suggest next steps without building anything.
 - **Changed:** Recommended prioritizing the accessible SVG pole diagram, then the static-snapshot timeline with synchronized inputs/results and keyboard-friendly playback, followed by responsive and accessibility checks plus run instructions. No application or specification behavior was changed.
 - **Worked:** Yes. Suggestions were provided only; no app build was performed.
+
+## Diagram and snapshot timeline
+- **Asked:** Add the approved diagram and timeline suggestions to `spec.md` first, then implement them, run hand calculations and validation cases, and include expected-versus-actual results.
+- **Changed:** Documented the static hypothetical snapshots, custom-scenario behavior, playback, diagram arrows and accessibility requirements in `spec.md`; implemented the synchronized SVG load diagram and timeline controls, reset/play/pause behavior, invalid-state handling, and local run instructions in `README.md`.
+- **Worked:** Yes. The browser calculation/status suite, numeric boundary checks, snapshot/custom/reset/diagram/overlap/invalid-input checks, keyboard playback and reset, and narrow-screen reflow all passed. Hand-worked scenario outputs matched the validation table.

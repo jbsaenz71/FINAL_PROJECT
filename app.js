@@ -9,7 +9,108 @@
   const inputOverlapWarning = document.getElementById("overlap-input-warning");
   const statusValue = document.getElementById("status-value");
   const statusAnnouncer = document.getElementById("status-announcer");
+  const scenarioTime = document.getElementById("scenario-time");
+  const timelineCurrent = document.getElementById("timeline-current");
+  const timelineCustomNote = document.getElementById("timeline-custom-note");
+  const playbackButton = document.getElementById("play-pause");
+  const diagramVisual = document.getElementById("diagram-visual");
+  const diagramUnavailable = document.getElementById("diagram-unavailable");
+  const diagramDescription = document.getElementById("diagram-description");
+  const diagramLegend = document.getElementById("diagram-legend");
+  const poleBody = document.getElementById("pole-body");
+  const foundationShape = document.getElementById("foundation-shape");
+  const snapshots = [
+    {
+      time: 0,
+      label: "Baseline weather example",
+      input: {
+        windSpeed: 20,
+        projectedArea: 20,
+        dragCoefficient: 1.2,
+        exposedHeight: 40,
+        airTemperature: 70,
+        rainDepth: 0.5,
+        rainArea: 10,
+        snowDepth: 0,
+        snowDensity: 20,
+        snowArea: 0,
+        iceThickness: 0,
+        iceDensity: 57.4,
+        iceArea: 0,
+        seismicCoefficient: 0,
+        additionalLateral: 100,
+        additionalVertical: 500,
+        material: "wood",
+        foundation: "direct-buried"
+      }
+    },
+    {
+      time: 1,
+      label: "Snow, ice, and earthquake example",
+      input: {
+        windSpeed: 0,
+        projectedArea: 0,
+        dragCoefficient: 1.2,
+        exposedHeight: 40,
+        airTemperature: 70,
+        rainDepth: 0,
+        rainArea: 0,
+        snowDepth: 12,
+        snowDensity: 20,
+        snowArea: 10,
+        iceThickness: 1,
+        iceDensity: 57.4,
+        iceArea: 10,
+        seismicCoefficient: 0.25,
+        additionalLateral: 100,
+        additionalVertical: 500,
+        material: "wood",
+        foundation: "direct-buried"
+      }
+    },
+    {
+      time: 2,
+      label: "Combined-load example",
+      input: {
+        windSpeed: 30,
+        projectedArea: 25,
+        dragCoefficient: 1.2,
+        exposedHeight: 50,
+        airTemperature: 90,
+        rainDepth: 1,
+        rainArea: 20,
+        snowDepth: 6,
+        snowDensity: 30,
+        snowArea: 20,
+        iceThickness: 0.5,
+        iceDensity: 57.4,
+        iceArea: 20,
+        seismicCoefficient: 0.5,
+        additionalLateral: 200,
+        additionalVertical: 1000,
+        material: "wood",
+        foundation: "direct-buried"
+      }
+    }
+  ];
+  const diagramLoads = [
+    { key: "wind", label: "Wind force", output: "windForce", unit: "lbf", direction: "right at pole midheight", swatch: "legend-wind" },
+    { key: "lateral", label: "Additional lateral load", input: "additionalLateral", unit: "lbf", direction: "right at pole midheight", swatch: "legend-lateral" },
+    { key: "seismic", label: "Horizontal seismic load", output: "seismicForce", unit: "lbf", direction: "right at pole midheight", swatch: "legend-seismic" },
+    { key: "rain", label: "Retained-rain weight", output: "rainWeight", unit: "lbf", direction: "down at the attachment area", swatch: "legend-rain" },
+    { key: "snow", label: "Snow weight", output: "snowWeight", unit: "lbf", direction: "down at the attachment area", swatch: "legend-snow" },
+    { key: "ice", label: "Ice weight", output: "iceWeight", unit: "lbf", direction: "down at the attachment area", swatch: "legend-ice" },
+    { key: "vertical", label: "Additional vertical load", input: "additionalVertical", unit: "lbf", direction: "down at the attachment area", swatch: "legend-vertical" }
+  ];
+  const foundationPaths = {
+    "direct-buried": "M432 360 H468 V425 H432 Z",
+    "shallow footing": "M405 360 H495 V395 H405 Z",
+    "reinforced footing": "M385 360 H515 V415 H385 Z"
+  };
   const errorByField = new Map();
+  let selectedSnapshotIndex = 0;
+  let isCustomScenario = false;
+  let playbackTimer = null;
 
   const fieldInputs = Array.from(form.querySelectorAll("[data-scenario-field]"));
 
@@ -165,7 +266,7 @@
     }
   }
 
-  function updateResults(output) {
+  function updateResults(output, announce) {
     setResult("result-wind-force", formatWhole(output.windForce, "lbf"));
     setResult("result-rain-weight", formatWhole(output.rainWeight, "lbf"));
     setResult("result-snow-weight", formatWhole(output.snowWeight, "lbf"));
@@ -180,8 +281,105 @@
 
     statusValue.textContent = output.status;
     statusValue.dataset.status = output.status;
-    statusAnnouncer.textContent =
-      `Combined utilization: ${formatUtilization(output.utilization)}. Assessment status: ${output.status}.`;
+    if (announce) {
+      statusAnnouncer.textContent =
+        `Combined utilization: ${formatUtilization(output.utilization)}. Assessment status: ${output.status}.`;
+    }
+  }
+
+  function renderDiagram(scenario, output) {
+    const activeLoads = [];
+    diagramLegend.replaceChildren();
+
+    for (const load of diagramLoads) {
+      const value = load.output ? output[load.output] : scenario[load.input];
+      const arrow = document.getElementById(`diagram-arrow-${load.key}`);
+      arrow.toggleAttribute("hidden", value === 0);
+      if (value === 0) {
+        continue;
+      }
+
+      activeLoads.push(`${load.label}: ${formatWhole(value, load.unit)}, acts ${load.direction}`);
+      const item = document.createElement("li");
+      const swatch = document.createElement("span");
+      const description = document.createElement("span");
+      swatch.className = `legend-swatch ${load.swatch}`;
+      swatch.setAttribute("aria-hidden", "true");
+      description.textContent =
+        `${load.label}: ${formatWhole(value, load.unit)}; acts ${load.direction}.`;
+      item.append(swatch, description);
+      diagramLegend.append(item);
+    }
+
+    poleBody.dataset.material = scenario.material;
+    foundationShape.setAttribute("d", foundationPaths[scenario.foundation]);
+    document.getElementById("diagram-height-label").textContent =
+      `Exposed height: ${formatWhole(scenario.exposedHeight, "ft")}`;
+    document.getElementById("diagram-foundation-label").textContent =
+      `${scenario.foundation} foundation (schematic)`;
+    diagramDescription.textContent = [
+      `${scenario.material} pole with ${scenario.foundation} foundation, shown as a simplified cross-section through the ground.`,
+      `Exposed height: ${formatWhole(scenario.exposedHeight, "ft")}. Horizontal loads act to the right at pole midheight; vertical loads act downward at the attachment area.`,
+      activeLoads.length ? activeLoads.join(". ") + "." : "No nonzero load arrows are shown.",
+      "Arrow lengths are schematic and not to scale."
+    ].join(" ");
+    diagramUnavailable.hidden = true;
+    diagramVisual.hidden = false;
+  }
+
+  function updateTimelineDisplay() {
+    const snapshot = snapshots[selectedSnapshotIndex];
+    scenarioTime.value = String(snapshot.time);
+    scenarioTime.setAttribute("aria-valuetext", `${snapshot.time} hr, ${snapshot.label}`);
+    timelineCurrent.textContent = `${snapshot.time} hr — ${snapshot.label}`;
+    timelineCustomNote.hidden = !isCustomScenario;
+    if (isCustomScenario) {
+      timelineCustomNote.textContent =
+        `Custom scenario based on ${snapshot.time} hr. Selecting another time restores its preset values.`;
+    }
+  }
+
+  function loadSnapshot(index, announce) {
+    selectedSnapshotIndex = Math.max(0, Math.min(snapshots.length - 1, index));
+    isCustomScenario = false;
+    const snapshot = snapshots[selectedSnapshotIndex];
+    for (const control of fieldInputs) {
+      control.value = String(snapshot.input[control.dataset.scenarioField]);
+    }
+    for (const range of form.querySelectorAll('input[type="range"][data-sync-target]')) {
+      const target = document.getElementById(range.dataset.syncTarget);
+      range.value = target.value;
+    }
+    updateTimelineDisplay();
+    render(announce);
+  }
+
+  function setPlaybackState(playing, message) {
+    playbackButton.textContent = playing ? "Pause snapshots" : "Play snapshots";
+    playbackButton.setAttribute("aria-pressed", String(playing));
+    document.getElementById("playback-status").textContent = message;
+  }
+
+  function pausePlayback(message) {
+    if (playbackTimer !== null) {
+      window.clearInterval(playbackTimer);
+      playbackTimer = null;
+      setPlaybackState(false, message || "Playback paused.");
+    }
+  }
+
+  function startPlayback() {
+    if (selectedSnapshotIndex === snapshots.length - 1) {
+      loadSnapshot(0, false);
+    }
+    setPlaybackState(true, "Playing the hypothetical snapshots.");
+    playbackTimer = window.setInterval(() => {
+      const nextIndex = selectedSnapshotIndex + 1;
+      loadSnapshot(nextIndex, true);
+      if (nextIndex === snapshots.length - 1) {
+        pausePlayback("Last snapshot reached; playback stopped.");
+      }
+    }, 1400);
   }
 
   function updateOverlapWarning(scenario) {
@@ -221,7 +419,7 @@
     }
   }
 
-  function render() {
+  function render(announce) {
     const { scenario, valid } = readScenario();
     const errorMessage = errorByField.size
       ? "Correct the marked inputs before a current assessment can be shown."
@@ -234,6 +432,10 @@
       results.hidden = true;
       invalidMessage.hidden = false;
       statusAnnouncer.textContent = "";
+      diagramVisual.hidden = true;
+      diagramUnavailable.hidden = false;
+      diagramLegend.replaceChildren();
+      diagramDescription.textContent = "";
       overlapWarning.hidden = true;
       inputOverlapWarning.hidden = true;
       return;
@@ -241,22 +443,50 @@
 
     invalidMessage.hidden = true;
     const output = window.PowerlineLoadCalculations.calculateScenario(scenario);
-    updateResults(output);
+    if (!announce) {
+      statusAnnouncer.textContent = "";
+    }
+    updateResults(output, announce);
     renderSummary(scenario);
+    renderDiagram(scenario, output);
     updateOverlapWarning(scenario);
     results.hidden = false;
   }
 
-  form.addEventListener("input", event => {
+  function handleScenarioEdit(event, announce) {
     syncPairedControl(event.target);
-    render();
+    if (event.target.hasAttribute("data-scenario-field") ||
+      event.target.hasAttribute("data-sync-target")) {
+      pausePlayback("Playback paused because the inputs changed.");
+      isCustomScenario = true;
+      updateTimelineDisplay();
+    }
+    render(announce);
+  }
+
+  form.addEventListener("input", event => handleScenarioEdit(event, false));
+  form.addEventListener("change", event => handleScenarioEdit(event, true));
+
+  scenarioTime.addEventListener("input", () => {
+    pausePlayback("Playback paused by changing the selected snapshot.");
+    loadSnapshot(Number(scenarioTime.value), false);
   });
-  form.addEventListener("change", render);
+  scenarioTime.addEventListener("change", () => {
+    render(true);
+  });
+
+  playbackButton.addEventListener("click", () => {
+    if (playbackTimer === null) {
+      startPlayback();
+    } else {
+      pausePlayback("Playback paused.");
+    }
+  });
 
   document.getElementById("reset-example").addEventListener("click", () => {
-    form.reset();
-    render();
+    pausePlayback("Playback stopped; baseline restored.");
+    loadSnapshot(0, true);
   });
 
-  render();
+  loadSnapshot(0, false);
 })();

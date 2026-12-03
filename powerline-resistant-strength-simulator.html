@@ -274,6 +274,164 @@
       overflow-x: auto;
     }
 
+    .diagram-card,
+    .timeline-card {
+      grid-column: 1 / -1;
+    }
+
+    .diagram-visual {
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    #load-diagram {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    #pole-body[data-material="steel"] {
+      fill: #94a3b8;
+    }
+
+    #pole-body[data-material="reinforced concrete"] {
+      fill: #cbd5e1;
+    }
+
+    #load-diagram text {
+      fill: #172b3a;
+      font: 600 14px system-ui, sans-serif;
+    }
+
+    .diagram-ground {
+      fill: #e2e8f0;
+      stroke: #64748b;
+      stroke-width: 2;
+    }
+
+    .diagram-ground-line,
+    .diagram-height-line,
+    .diagram-midpoint {
+      fill: none;
+      stroke: #475569;
+      stroke-width: 2;
+    }
+
+    .diagram-midpoint {
+      stroke-dasharray: 6 5;
+    }
+
+    .diagram-arrow line {
+      fill: none;
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
+
+    .diagram-arrow text {
+      font-size: 13px;
+    }
+
+    .diagram-arrow[hidden],
+    .diagram-visual[hidden],
+    .diagram-unavailable[hidden],
+    .timeline-custom-note[hidden] {
+      display: none;
+    }
+
+    .arrow-wind line,
+    .legend-wind {
+      stroke: #075985;
+      background: #075985;
+    }
+
+    .arrow-lateral line,
+    .legend-lateral {
+      stroke: #9a3412;
+      background: #9a3412;
+    }
+
+    .arrow-seismic line,
+    .legend-seismic {
+      stroke: #6d28d9;
+      background: #6d28d9;
+    }
+
+    .arrow-rain line,
+    .legend-rain {
+      stroke: #166534;
+      background: #166534;
+    }
+
+    .arrow-snow line,
+    .legend-snow {
+      stroke: #0369a1;
+      background: #0369a1;
+    }
+
+    .arrow-ice line,
+    .legend-ice {
+      stroke: #0e7490;
+      background: #0e7490;
+    }
+
+    .arrow-vertical line,
+    .legend-vertical {
+      stroke: #334155;
+      background: #334155;
+    }
+
+    .diagram-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 0.6rem 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .diagram-legend li {
+      display: flex;
+      gap: 0.55rem;
+      align-items: flex-start;
+    }
+
+    .legend-swatch {
+      flex: 0 0 1.1rem;
+      height: 0.25rem;
+      margin-top: 0.65rem;
+      border-radius: 999px;
+    }
+
+    .timeline-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem 1rem;
+      align-items: end;
+    }
+
+    .timeline-controls label,
+    .timeline-current,
+    .timeline-custom-note {
+      grid-column: 1 / -1;
+    }
+
+    #scenario-time {
+      width: 100%;
+    }
+
+    .timeline-current {
+      margin-bottom: 0;
+      font-weight: 700;
+    }
+
+    .timeline-custom-note {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 0.75rem 1rem;
+      border-left: 0.25rem solid #075985;
+      background: #eff6ff;
+    }
+
     .result-table {
       width: 100%;
       border-collapse: collapse;
@@ -351,6 +509,11 @@
         grid-column: auto;
       }
 
+      .diagram-card,
+      .timeline-card {
+        grid-column: auto;
+      }
+
       .decisions {
         grid-template-columns: 1fr;
         gap: 0.15rem;
@@ -367,6 +530,21 @@
 
       .scenario-summary dd {
         margin-bottom: 0.5rem;
+      }
+
+      .timeline-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
@@ -578,14 +756,93 @@
       </div>
     </section>
 
-    <section class="card" aria-labelledby="diagram-heading">
+    <section id="diagram-section" class="card diagram-card" aria-labelledby="diagram-heading">
       <h2 id="diagram-heading">Pole and foundation diagram</h2>
-      <p class="placeholder">The accessible pole schematic is not part of this stage yet.</p>
+      <p>Arrow directions distinguish loads; arrow lengths are schematic and not to scale. The labeled values are the calculated loads.</p>
+      <p id="diagram-unavailable" class="validation-summary" hidden>The diagram is unavailable until all inputs are valid.</p>
+      <div id="diagram-visual" class="diagram-visual">
+        <svg id="load-diagram" viewBox="0 0 900 500" role="img" aria-labelledby="diagram-title" aria-describedby="diagram-description">
+          <title id="diagram-title">Illustrative pole and foundation load diagram</title>
+          <desc id="diagram-description"></desc>
+          <defs>
+            <marker id="arrowhead-wind" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 Z" fill="#075985"></path>
+            </marker>
+            <marker id="arrowhead-lateral" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 Z" fill="#9a3412"></path>
+            </marker>
+            <marker id="arrowhead-seismic" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 Z" fill="#6d28d9"></path>
+            </marker>
+            <marker id="arrowhead-rain" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto">
+              <path d="M0,0 L10,0 L5,9 Z" fill="#166534"></path>
+            </marker>
+            <marker id="arrowhead-snow" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto">
+              <path d="M0,0 L10,0 L5,9 Z" fill="#0369a1"></path>
+            </marker>
+            <marker id="arrowhead-ice" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto">
+              <path d="M0,0 L10,0 L5,9 Z" fill="#0e7490"></path>
+            </marker>
+            <marker id="arrowhead-vertical" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto">
+              <path d="M0,0 L10,0 L5,9 Z" fill="#334155"></path>
+            </marker>
+            <marker id="arrowhead-dimension" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#475569"></path>
+            </marker>
+          </defs>
+          <rect class="diagram-ground" x="55" y="360" width="790" height="115" rx="8"></rect>
+          <line class="diagram-ground-line" x1="55" y1="360" x2="845" y2="360"></line>
+          <line class="diagram-height-line" x1="525" y1="110" x2="525" y2="360" marker-start="url(#arrowhead-dimension)" marker-end="url(#arrowhead-dimension)"></line>
+          <line class="diagram-midpoint" x1="405" y1="235" x2="550" y2="235"></line>
+          <rect id="pole-body" data-material="wood" x="432" y="110" width="36" height="275" rx="8" fill="#8b5e34" stroke="#172b3a" stroke-width="2"></rect>
+          <path id="foundation-shape" d="M432 360 H468 V425 H432 Z" fill="#94a3b8" stroke="#334155" stroke-width="2"></path>
+          <text id="diagram-height-label" x="540" y="250">Exposed height</text>
+          <text id="diagram-midpoint-label" x="555" y="215">H/2 application level</text>
+          <text id="diagram-foundation-label" x="450" y="452" text-anchor="middle">Foundation</text>
+          <g id="diagram-arrow-wind" class="diagram-arrow arrow-wind">
+            <line x1="100" y1="235" x2="170" y2="235" marker-end="url(#arrowhead-wind)"></line>
+            <text x="135" y="265" text-anchor="middle">Wind force</text>
+          </g>
+          <g id="diagram-arrow-lateral" class="diagram-arrow arrow-lateral">
+            <line x1="220" y1="235" x2="290" y2="235" marker-end="url(#arrowhead-lateral)"></line>
+            <text x="255" y="265" text-anchor="middle">Additional lateral</text>
+          </g>
+          <g id="diagram-arrow-seismic" class="diagram-arrow arrow-seismic">
+            <line x1="340" y1="235" x2="420" y2="235" marker-end="url(#arrowhead-seismic)"></line>
+            <text x="380" y="265" text-anchor="middle">Seismic load</text>
+          </g>
+          <g id="diagram-arrow-rain" class="diagram-arrow arrow-rain">
+            <line x1="190" y1="110" x2="190" y2="155" marker-end="url(#arrowhead-rain)"></line>
+            <text x="190" y="95" text-anchor="middle">Rain</text>
+          </g>
+          <g id="diagram-arrow-snow" class="diagram-arrow arrow-snow">
+            <line x1="325" y1="110" x2="325" y2="155" marker-end="url(#arrowhead-snow)"></line>
+            <text x="325" y="95" text-anchor="middle">Snow</text>
+          </g>
+          <g id="diagram-arrow-ice" class="diagram-arrow arrow-ice">
+            <line x1="575" y1="110" x2="575" y2="155" marker-end="url(#arrowhead-ice)"></line>
+            <text x="575" y="95" text-anchor="middle">Ice</text>
+          </g>
+          <g id="diagram-arrow-vertical" class="diagram-arrow arrow-vertical">
+            <line x1="710" y1="110" x2="710" y2="155" marker-end="url(#arrowhead-vertical)"></line>
+            <text x="710" y="95" text-anchor="middle">Additional vertical</text>
+          </g>
+        </svg>
+        <ul id="diagram-legend" class="diagram-legend" aria-label="Nonzero load values and directions"></ul>
+      </div>
     </section>
 
-    <section class="card" aria-labelledby="timeline-heading">
+    <section id="timeline-section" class="card timeline-card" aria-labelledby="timeline-heading">
       <h2 id="timeline-heading">Scenario timeline</h2>
-      <p class="placeholder">The hypothetical hourly snapshot controls are not part of this stage yet.</p>
+      <p id="timeline-help">Each whole-hour position selects a separate hypothetical example, not a forecast or a continuous weather event.</p>
+      <div class="timeline-controls">
+        <label for="scenario-time">Snapshot time (hr)</label>
+        <input id="scenario-time" type="range" min="0" max="2" step="1" value="0" aria-describedby="timeline-help timeline-current timeline-custom-note">
+        <p id="timeline-current" class="timeline-current"></p>
+        <button id="play-pause" type="button" aria-pressed="false">Play snapshots</button>
+        <p id="playback-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p id="timeline-custom-note" class="timeline-custom-note" hidden></p>
+      </div>
     </section>
 
     <section class="card equations" aria-labelledby="equations-heading">
