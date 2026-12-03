@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Powerline Load Calculation Validation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #172b3a;
+      background: #f3f6f8;
+      line-height: 1.5;
+    }
+
+    body {
+      width: min(100% - 2rem, 76rem);
+      margin: 2rem auto;
+    }
+
+    h1 {
+      line-height: 1.2;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    caption {
+      padding: 0.75rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 0.55rem;
+      border: 1px solid #cbd5e1;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #e2e8f0;
+    }
+
+    .pass {
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .fail {
+      color: #9f1239;
+      font-weight: 700;
+    }
+
+    #validation-summary {
+      padding: 0.75rem 1rem;
+      border-left: 0.25rem solid #075985;
+      background: #e0f2fe;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Calculation validation</h1>
+    <p>Expected values come from the hand-worked cases in the specification. Actual values are calculated by the app's calculation engine at full precision.</p>
+    <p id="validation-summary" role="status" aria-live="polite">Running validation checks.</p>
+    <div class="table-scroll">
+      <table>
+        <caption>Expected and actual values</caption>
+        <thead>
+          <tr>
+            <th scope="col">Scenario</th>
+            <th scope="col">Quantity</th>
+            <th scope="col">Expected</th>
+            <th scope="col">Actual</th>
+            <th scope="col">Check</th>
+          </tr>
+        </thead>
+        <tbody id="validation-results"></tbody>
+      </table>
+    </div>
+  </main>
+  <script src="calculations.js"></script>
+  <script src="validation.js"></script>
+</body>
+</html>

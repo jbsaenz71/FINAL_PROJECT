@@ -139,6 +139,184 @@
       background: #f8fafc;
     }
 
+    fieldset {
+      min-width: 0;
+      margin: 0 0 1rem;
+      padding: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+    }
+
+    legend {
+      padding-inline: 0.35rem;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field > label,
+    .control-label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-weight: 650;
+    }
+
+    .paired-control {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.7fr);
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .paired-control input[type="range"] {
+      width: 100%;
+    }
+
+    input[type="number"],
+    select,
+    button {
+      min-height: 2.75rem;
+      max-width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid #64748b;
+      border-radius: 0.35rem;
+      background: #fff;
+      color: #172b3a;
+      font: inherit;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+    }
+
+    .help,
+    .field-error {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .help {
+      color: #475569;
+    }
+
+    .field-error {
+      min-height: 1.35em;
+      color: #9f1239;
+      font-weight: 600;
+    }
+
+    [aria-invalid="true"] {
+      border-color: #9f1239;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #eff6ff;
+    }
+
+    .validation-summary,
+    .warning {
+      padding: 0.75rem 1rem;
+      border-left: 0.25rem solid #a16207;
+      background: #fff7ed;
+    }
+
+    .warning {
+      margin-top: 1rem;
+      color: #713f12;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .status-badge[data-status="within illustrative range"] {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .status-badge[data-status="near illustrative limit"] {
+      background: #fef3c7;
+      color: #713f12;
+    }
+
+    .status-badge[data-status="exceeds illustrative range"] {
+      background: #ffe4e6;
+      color: #881337;
+    }
+
+    .table-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .result-table th,
+    .result-table td {
+      padding: 0.55rem 0.4rem;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .result-table th {
+      width: 60%;
+    }
+
+    .scenario-summary {
+      display: grid;
+      grid-template-columns: minmax(10rem, 1fr) 1fr;
+      gap: 0.4rem 1rem;
+    }
+
+    .scenario-summary dt {
+      font-weight: 650;
+    }
+
+    .scenario-summary dd {
+      margin: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     details summary {
       width: fit-content;
       color: #075985;
@@ -181,6 +359,15 @@
       .decisions dd {
         margin-bottom: 0.65rem;
       }
+
+      .form-grid,
+      .scenario-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .scenario-summary dd {
+        margin-bottom: 0.5rem;
+      }
     }
   </style>
 </head>
@@ -190,56 +377,222 @@
     <p class="eyebrow">Educational load model</p>
     <h1>Powerline Resistant Strength Simulator</h1>
     <p class="notice">
-      This educational scaffold is not an engineering design, safety assessment,
+      This educational simulator is not an engineering design, safety assessment,
       or construction recommendation. Its load model uses illustrative assumptions.
     </p>
   </header>
 
   <main id="main-content">
-    <section class="card" aria-labelledby="stage-heading">
-      <p class="stage">Stage One: application scaffold</p>
-      <h2 id="stage-heading">Implementation decisions</h2>
-      <dl class="decisions">
-        <dt>Application</dt>
-        <dd>Client-side HTML, CSS, and JavaScript modules; no backend is required.</dd>
-        <dt>Snow and ice</dt>
-        <dd>Inputs are weight densities labeled in lbf/ft³.</dd>
-        <dt>Drag coefficient</dt>
-        <dd>Dropdown values: 0.5, 0.8, 1.0, 1.2, 1.5, and 2.0 (unitless).</dd>
-        <dt>Input precision</dt>
-        <dd>Numeric increments follow the standardized input precision in the specification.</dd>
-        <dt>Timeline</dt>
-        <dd>Predefined hypothetical hourly snapshots, each treated as a static scenario.</dd>
-        <dt>Diagram</dt>
-        <dd>Responsive SVG schematic planned for a later stage.</dd>
-      </dl>
-    </section>
-
     <section class="card" aria-labelledby="inputs-heading">
       <h2 id="inputs-heading">Scenario inputs</h2>
-      <p class="placeholder">Accessible input controls and validation are planned for Stage Three.</p>
+      <p>Start with the hand-worked baseline example. Values are illustrative, not local weather data.</p>
+      <form id="scenario-form" novalidate>
+        <fieldset>
+          <legend>Wind and pole</legend>
+          <div class="form-grid">
+            <div class="field">
+              <span class="control-label">Wind speed</span>
+              <div class="paired-control">
+                <div>
+                  <label for="wind-speed-slider">Wind speed slider (mph)</label>
+                  <input id="wind-speed-slider" type="range" min="0" max="150" step="1" value="20" data-sync-target="wind-speed-number" aria-describedby="wind-speed-help">
+                </div>
+                <div>
+                  <label for="wind-speed-number">Wind speed entry (mph)</label>
+                  <input id="wind-speed-number" type="number" min="0" max="150" step="1" value="20" required data-unit="mph" data-error="wind-speed-error" data-scenario-field="windSpeed" data-sync-target="wind-speed-slider" aria-describedby="wind-speed-help wind-speed-error">
+                </div>
+              </div>
+              <small id="wind-speed-help" class="help">Steady wind speed for the illustrative scenario.</small>
+              <span id="wind-speed-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="projected-area">Projected area (ft²)</label>
+              <input id="projected-area" type="number" min="0" max="500" step="1" value="20" required data-unit="ft²" data-error="projected-area-error" data-scenario-field="projectedArea" aria-describedby="projected-area-help projected-area-error">
+              <small id="projected-area-help" class="help">Effective area facing the wind.</small>
+              <span id="projected-area-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="drag-coefficient">Drag coefficient (unitless)</label>
+              <select id="drag-coefficient" required data-error="drag-coefficient-error" data-scenario-field="dragCoefficient" aria-describedby="drag-coefficient-help drag-coefficient-error">
+                <option value="0.5">0.5</option>
+                <option value="0.8">0.8</option>
+                <option value="1.0">1.0</option>
+                <option value="1.2" selected>1.2</option>
+                <option value="1.5">1.5</option>
+                <option value="2.0">2.0</option>
+              </select>
+              <small id="drag-coefficient-help" class="help">Illustrative shape factor, not a measured value.</small>
+              <span id="drag-coefficient-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="exposed-height">Exposed pole height (ft)</label>
+              <input id="exposed-height" type="number" min="10" max="100" step="1" value="40" required data-unit="ft" data-error="exposed-height-error" data-scenario-field="exposedHeight" aria-describedby="exposed-height-error">
+              <span id="exposed-height-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <span class="control-label">Air temperature</span>
+              <div class="paired-control">
+                <div>
+                  <label for="air-temperature-slider">Air temperature slider (°F)</label>
+                  <input id="air-temperature-slider" type="range" min="-40" max="140" step="1" value="70" data-sync-target="air-temperature-number" aria-describedby="air-temperature-help">
+                </div>
+                <div>
+                  <label for="air-temperature-number">Air temperature entry (°F)</label>
+                  <input id="air-temperature-number" type="number" min="-40" max="140" step="1" value="70" required data-unit="°F" data-error="air-temperature-error" data-scenario-field="airTemperature" data-sync-target="air-temperature-slider" aria-describedby="air-temperature-help air-temperature-error">
+                </div>
+              </div>
+              <small id="air-temperature-help" class="help">Only temperatures above 70 °F reduce the illustrative capacity.</small>
+              <span id="air-temperature-error" class="field-error"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Weather and environmental loads</legend>
+          <p id="overlap-input-warning" class="warning" role="status" aria-live="polite" hidden>
+            Rain, snow, and ice may describe overlapping precipitation loads. Review these inputs to avoid double counting; the model does not change them automatically.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="rain-depth">Rain accumulation (in)</label>
+              <input id="rain-depth" type="number" min="0" max="12" step="0.1" value="0.5" required data-unit="in" data-error="rain-depth-error" data-scenario-field="rainDepth" aria-describedby="rain-depth-help rain-depth-error">
+              <small id="rain-depth-help" class="help">Retained water depth, not rainfall rate.</small>
+              <span id="rain-depth-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="rain-area">Rain catch area (ft²)</label>
+              <input id="rain-area" type="number" min="0" max="100" step="1" value="10" required data-unit="ft²" data-error="rain-area-error" data-scenario-field="rainArea" aria-describedby="rain-area-error">
+              <span id="rain-area-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="snow-depth">Snow accumulation (in)</label>
+              <input id="snow-depth" type="number" min="0" max="60" step="0.1" value="0" required data-unit="in" data-error="snow-depth-error" data-scenario-field="snowDepth" aria-describedby="snow-depth-error">
+              <span id="snow-depth-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="snow-density">Snow weight density (lbf/ft³)</label>
+              <input id="snow-density" type="number" min="5" max="40" step="0.1" value="20" required data-unit="lbf/ft³" data-error="snow-density-error" data-scenario-field="snowDensity" aria-describedby="snow-density-error">
+              <span id="snow-density-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="snow-area">Snow catch area (ft²)</label>
+              <input id="snow-area" type="number" min="0" max="100" step="1" value="0" required data-unit="ft²" data-error="snow-area-error" data-scenario-field="snowArea" aria-describedby="snow-area-error">
+              <span id="snow-area-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="ice-thickness">Ice thickness (in)</label>
+              <input id="ice-thickness" type="number" min="0" max="3" step="0.1" value="0" required data-unit="in" data-error="ice-thickness-error" data-scenario-field="iceThickness" aria-describedby="ice-thickness-error">
+              <span id="ice-thickness-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="ice-density">Ice weight density (lbf/ft³)</label>
+              <input id="ice-density" type="number" min="30" max="62.4" step="0.1" value="57.4" required data-unit="lbf/ft³" data-error="ice-density-error" data-scenario-field="iceDensity" aria-describedby="ice-density-error">
+              <span id="ice-density-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="ice-area">Ice catch area (ft²)</label>
+              <input id="ice-area" type="number" min="0" max="100" step="1" value="0" required data-unit="ft²" data-error="ice-area-error" data-scenario-field="iceArea" aria-describedby="ice-area-error">
+              <span id="ice-area-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="seismic-coefficient">Seismic coefficient (g/g)</label>
+              <input id="seismic-coefficient" type="number" min="0" max="1.5" step="0.01" value="0" required data-unit="g/g" data-error="seismic-coefficient-error" data-scenario-field="seismicCoefficient" aria-describedby="seismic-coefficient-help seismic-coefficient-error">
+              <small id="seismic-coefficient-help" class="help">Simplified static horizontal fraction of gravity.</small>
+              <span id="seismic-coefficient-error" class="field-error"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Additional loads and support choices</legend>
+          <div class="form-grid">
+            <div class="field">
+              <label for="additional-lateral">Additional lateral load (lbf)</label>
+              <input id="additional-lateral" type="number" min="0" max="10000" step="1" value="100" required data-unit="lbf" data-error="additional-lateral-error" data-scenario-field="additionalLateral" aria-describedby="additional-lateral-help additional-lateral-error">
+              <small id="additional-lateral-help" class="help">Do not include wind or seismic load here.</small>
+              <span id="additional-lateral-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="additional-vertical">Additional vertical load (lbf)</label>
+              <input id="additional-vertical" type="number" min="0" max="10000" step="1" value="500" required data-unit="lbf" data-error="additional-vertical-error" data-scenario-field="additionalVertical" aria-describedby="additional-vertical-help additional-vertical-error">
+              <small id="additional-vertical-help" class="help">Pole/equipment weight only; exclude rain, snow, and ice.</small>
+              <span id="additional-vertical-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="material">Pole material</label>
+              <select id="material" required data-error="material-error" data-scenario-field="material" aria-describedby="material-error">
+                <option value="wood" selected>Wood</option>
+                <option value="steel">Steel</option>
+                <option value="reinforced concrete">Reinforced concrete</option>
+              </select>
+              <span id="material-error" class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="foundation">Foundation type</label>
+              <select id="foundation" required data-error="foundation-error" data-scenario-field="foundation" aria-describedby="foundation-error">
+                <option value="direct-buried" selected>Direct-buried</option>
+                <option value="shallow footing">Shallow footing</option>
+                <option value="reinforced footing">Reinforced footing</option>
+              </select>
+              <span id="foundation-error" class="field-error"></span>
+            </div>
+          </div>
+        </fieldset>
+        <div class="form-actions">
+          <button id="reset-example" type="button">Reset to baseline example</button>
+          <span id="validation-summary" class="validation-summary" role="status" aria-live="polite"></span>
+        </div>
+      </form>
     </section>
 
-    <section class="card" aria-labelledby="results-heading">
+    <section class="card" aria-labelledby="results-heading" aria-describedby="results-note">
       <h2 id="results-heading">Load assessment</h2>
-      <p class="placeholder">The calculation engine and result summary are planned for Stage Two.</p>
+      <p id="results-note">Illustrative values only. Results update when valid inputs change.</p>
+      <p id="invalid-message" class="validation-summary" role="status" hidden>Results are unavailable until all inputs are valid.</p>
+      <p id="status-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="results-content" hidden>
+        <p>Assessment status: <strong id="status-value" class="status-badge"></strong></p>
+        <p id="overlap-warning" class="warning" hidden>Rain, snow, and ice may describe overlapping precipitation loads. Review these inputs to avoid double counting; the model does not change them automatically.</p>
+        <div class="table-scroll">
+          <table class="result-table">
+            <caption>Calculated loads and illustrative capacities</caption>
+            <tbody>
+              <tr><th scope="row">Wind force</th><td id="result-wind-force"></td></tr>
+              <tr><th scope="row">Retained-rain weight</th><td id="result-rain-weight"></td></tr>
+              <tr><th scope="row">Snow weight</th><td id="result-snow-weight"></td></tr>
+              <tr><th scope="row">Ice weight</th><td id="result-ice-weight"></td></tr>
+              <tr><th scope="row">Horizontal seismic load</th><td id="result-seismic-force"></td></tr>
+              <tr><th scope="row">Bending demand</th><td id="result-bending-demand"></td></tr>
+              <tr><th scope="row">Vertical demand</th><td id="result-vertical-demand"></td></tr>
+              <tr><th scope="row">Heat factor</th><td id="result-heat-factor"></td></tr>
+              <tr><th scope="row">Illustrative bending capacity</th><td id="result-moment-capacity"></td></tr>
+              <tr><th scope="row">Illustrative vertical capacity</th><td id="result-vertical-capacity"></td></tr>
+              <tr><th scope="row">Combined utilization</th><td id="result-utilization"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details open>
+          <summary>Current scenario summary</summary>
+          <dl id="scenario-summary" class="scenario-summary"></dl>
+        </details>
+      </div>
     </section>
 
     <section class="card" aria-labelledby="diagram-heading">
       <h2 id="diagram-heading">Pole and foundation diagram</h2>
-      <p class="placeholder">The schematic, load arrows, and accessible text description are planned for Stage Four.</p>
+      <p class="placeholder">The accessible pole schematic is not part of this stage yet.</p>
     </section>
 
     <section class="card" aria-labelledby="timeline-heading">
       <h2 id="timeline-heading">Scenario timeline</h2>
-      <p class="placeholder">The time slider and playback controls are planned for Stage Five. Each position will select a static scenario, not dynamic pole behavior.</p>
+      <p class="placeholder">The hypothetical hourly snapshot controls are not part of this stage yet.</p>
     </section>
 
     <section class="card equations" aria-labelledby="equations-heading">
       <h2 id="equations-heading">Calculation equations</h2>
-      <p>These are the specified illustrative equations. They are displayed for reference; this scaffold does not calculate results yet.</p>
-      <details>
-        <summary>Show model equations and assumptions</summary>
+      <p>These simplified estimates are educational and do not assess real-world safety or code compliance.</p>
+      <details open>
+        <summary>Model equations and assumptions</summary>
         <ul>
           <li><code>F_w = 0.00256 lbf/(ft²·mph²) × V² × C_d × A</code></li>
           <li><code>W_r = 62.4 lbf/ft³ × (r / 12 in per ft) × A_r</code></li>
@@ -257,5 +610,7 @@
       </details>
     </section>
   </main>
+  <script src="calculations.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

@@ -152,6 +152,7 @@ Use a clear, accessible dashboard: scenario inputs beside the result summary on 
 
 Accessibility requirements:
 
+- Apply and check these requirements during every implementation stage, not only in the final review.
 - Give every control a persistent visible label, its unit, and any needed assumption or range help. Do not use placeholder text as the only label.
 - Support keyboard operation for every input, the time slider, and any playback controls; provide visible focus indicators and preserve a logical focus order.
 - Associate input errors with their controls and announce them to assistive technology. Announce a concise result/status update when calculations finish or the status changes, without repeatedly interrupting users while they adjust a slider.
@@ -263,28 +264,32 @@ This is a proposed delivery sequence, not an additional user-facing feature requ
 
 - Implement the documented formulas as independent functions that accept validated scenario inputs and return named load, demand, capacity, utilization, and status values.
 - Preserve full calculation precision internally and apply formatting only to displayed values.
-- Verify the three hand-worked cases, zero-load behavior, input boundaries, status thresholds, and rounding before connecting the functions to the interface.
+- Before connecting calculations to controls, verify the three hand-worked cases, zero-load behavior, input boundaries, status thresholds, and rounding.
+- Provide a no-dependency browser validation page with a table comparing each documented expected value against the calculation engine's actual value.
 
 ### Stage Three: build the input and result experience
 
-- Add the labeled numeric controls, synchronized wind and temperature sliders, dropdowns, input validation, reset-to-example behavior, and overlap warnings.
+- Start with the validated baseline example as the default working scenario, then connect the labeled numeric controls, synchronized wind and temperature sliders, dropdowns, input validation, reset-to-example behavior, and overlap warnings.
 - Display the calculated loads, capacities, assumptions, utilization, and text status.
 - Ensure invalid input cannot leave a stale result or status visible, and implement the specified accessible error and status announcements.
+- Replace the input and result scaffold placeholders with working controls and output as these features are completed.
 
 ### Stage Four: add the pole diagram
 
 - Draw the schematic pole and foundation with SVG, including distinct arrows and labels for each load.
 - Keep zero-valued loads from appearing as nonzero arrows and provide the required accessible text equivalent.
 - Verify the diagram and summary remain legible on narrow and wide screens.
+- Replace the diagram placeholder with the implemented diagram; do not ship implementation-stage placeholder copy.
 
 ### Stage Five: add the timeline interaction
 
 - Implement the time slider and playback controls using the predefined scenario snapshots selected in the first stage.
 - Update the displayed inputs, calculated results, status, and diagram together as the selected time changes.
 - Include the specified time units, pause behavior, keyboard operation, and reduced-motion behavior; do not model structural dynamics.
+- Replace the timeline placeholder with the implemented timeline; do not ship implementation-stage placeholder copy.
 
 ### Stage Six: verify and deliver
 
 - Run every hand-worked calculation, input-edge, overlap-warning, and status-boundary check in this specification.
-- Verify keyboard-only operation, accessible names and announcements, text alternatives, contrast, zoom/reflow, and reduced-motion behavior.
+- Verify keyboard-only operation, accessible names and announcements, text alternatives, contrast, zoom/reflow, and reduced-motion behavior throughout implementation and before delivery.
 - Confirm the responsive layout and end-to-end update flow, then document how to run the app and its checks.

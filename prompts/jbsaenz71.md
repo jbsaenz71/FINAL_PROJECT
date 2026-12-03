@@ -49,3 +49,8 @@
 - **Asked:** Provide suggestions for the current scaffold without building anything.
 - **Changed:** Reviewed the current HTML scaffold and identified next-step UX and implementation recommendations; no app or specification behavior was changed.
 - **Worked:** Yes. Suggestions were provided without building.
+
+## Calculator and baseline experience
+- **Asked:** Include the implementation suggestions in `spec.md` and the app, then run hand calculations and validation with expected-versus-actual results.
+- **Changed:** Refined the staged plan; added an independent load calculator, validated baseline input/results UI, accessible equations and live assessment announcements, synchronized controls, range/step checks, reset behavior, and overlap warnings; added a browser validation page. The diagram and timeline remain deferred.
+- **Worked:** Yes. All 48 browser calculation/status checks passed. UI checks also passed for every numeric field's documented minimum and maximum, invalid/stale-result handling, paired controls, overlap warnings, reset, and the hand-worked scenarios.
