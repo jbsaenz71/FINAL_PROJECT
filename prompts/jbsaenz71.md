@@ -39,3 +39,8 @@
 - **Asked:** Begin building the app at Stage One, create a file named after the app, run validation checks with hand calculations and equations, and show expected-versus-actual values.
 - **Changed:** Added the responsive HTML application scaffold and displayed equations; resolved density units, drag-coefficient choices, input precision, and static timeline decisions in the spec; corrected a rounded-intermediate mismatch in the snow/ice validation case.
 - **Worked:** Yes. The scaffold structure passed checks, and all three hand-worked calculation cases and statuses matched the expected results.
+
+## Stage One summary request
+- **Asked:** Summarize the Stage One changes without building further.
+- **Changed:** Summarized the scaffold, specification decisions, hand calculations, and validation outcome; made no app or specification changes.
+- **Worked:** Yes. The requested summary was provided.
