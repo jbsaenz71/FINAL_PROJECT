@@ -124,6 +124,7 @@
 
   const fieldInputs = Array.from(form.querySelectorAll("[data-scenario-field]"));
   const timelineGeneratedFields = new Set();
+  const customScenarioOverrides = new Map();
   const originalSteps = new Map();
   for (const control of fieldInputs) {
     if (control.type === "number") {
@@ -490,11 +491,19 @@
     timelineGeneratedFields.clear();
     for (const control of fieldInputs) {
       const field = control.dataset.scenarioField;
-      const value = scenario[field];
+      const hasCustomOverride = customScenarioOverrides.has(field);
+      const value = hasCustomOverride
+        ? customScenarioOverrides.get(field)
+        : scenario[field];
       if (control.type === "number") {
-        timelineGeneratedFields.add(field);
-        setFieldStep(field, true);
-        control.value = formatTimelineInput(value);
+        if (hasCustomOverride) {
+          setFieldStep(field, false);
+          control.value = value;
+        } else {
+          timelineGeneratedFields.add(field);
+          setFieldStep(field, true);
+          control.value = formatTimelineInput(value);
+        }
       } else {
         control.value = String(value);
       }
@@ -535,7 +544,7 @@
     timelineCustomNote.hidden = !isCustomScenario;
     if (isCustomScenario) {
       timelineCustomNote.textContent =
-        `Custom scenario at ${formatTimelineTime(selectedTimeHours)}. Other generated values remain interpolated; moving the timeline restores the generated scenario at the new time.`;
+        `Custom inputs are kept as you move the timeline; fields you have not edited continue to use generated values. Reset to baseline clears custom inputs.`;
     }
   }
 
@@ -547,7 +556,7 @@
       return;
     }
 
-    isCustomScenario = false;
+    isCustomScenario = customScenarioOverrides.size > 0;
     populateTimelineScenario(getScenarioAtTime(selectedTimeHours));
     updateTimelineDisplay();
     render(announce);
@@ -657,10 +666,13 @@
     renderFailureSection();
   }
 
-  function loadSnapshot(index, announce) {
+  function loadSnapshot(index, announce, clearCustomOverrides = false) {
+    if (clearCustomOverrides) {
+      customScenarioOverrides.clear();
+    }
     const snapshotIndex = Math.max(0, Math.min(snapshots.length - 1, index));
     selectedTimeHours = getSnapshotTimes()[snapshotIndex];
-    isCustomScenario = false;
+    isCustomScenario = customScenarioOverrides.size > 0;
     timelineScenario = null;
     timelineGeneratedFields.clear();
     for (const control of fieldInputs) {
@@ -670,7 +682,10 @@
     }
     const snapshot = snapshots[snapshotIndex];
     for (const control of fieldInputs) {
-      control.value = String(snapshot.input[control.dataset.scenarioField]);
+      const field = control.dataset.scenarioField;
+      control.value = customScenarioOverrides.has(field)
+        ? customScenarioOverrides.get(field)
+        : String(snapshot.input[field]);
     }
     for (const range of form.querySelectorAll('input[type="range"][data-sync-target]')) {
       const target = document.getElementById(range.dataset.syncTarget);
@@ -806,6 +821,15 @@
         timelineGeneratedFields.delete(editedField);
         setFieldStep(editedField, false);
       }
+      if (editedField) {
+        const editedControl = fieldInputs.find(
+          control => control.dataset.scenarioField === editedField
+        );
+        if (editedControl) {
+          customScenarioOverrides.set(editedField, editedControl.value);
+        }
+      }
+      isCustomScenario = customScenarioOverrides.size > 0;
       updateTimelineDisplay();
     }
     render(announce);
@@ -834,7 +858,7 @@
 
   document.getElementById("reset-example").addEventListener("click", () => {
     pausePlayback("Playback stopped; baseline restored.");
-    loadSnapshot(0, true);
+    loadSnapshot(0, true, true);
   });
 
   failureInspectButton.addEventListener("click", () => {
@@ -848,5 +872,5 @@
   timelineDurationInput.max = "336";
   scenarioTime.max = String(timelineDurationHours);
   updateTimelineMarkers();
-  loadSnapshot(0, false);
+  loadSnapshot(0, false, true);
 })();

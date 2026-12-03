@@ -99,3 +99,8 @@
 - **Asked:** Show the pole leaning or falling in the diagram when it reaches the model's failure threshold, keeping the change as simple as possible.
 - **Changed:** The pole shaft now leans a fixed 12° toward the lateral load when combined utilization reaches 1.000 unitless; the foundation stays stationary. Added visible and accessible wording clarifying that the lean is illustrative, fixed, and not a prediction of actual failure or movement. Updated the specification and README.
 - **Worked:** Yes. The browser validation page passed all 92 calculation and status checks. Targeted browser checks confirmed the pole stays upright below the threshold, leans at the threshold, returns upright below it, preserves the foundation, and has no narrow-screen overflow or browser errors.
+
+## Preserve custom inputs on the timeline
+- **Asked:** Keep user-edited inputs when moving the timeline slider instead of restoring the generated scenario.
+- **Changed:** Added per-field custom overrides that persist through slider movement, playback, example anchors, and duration remapping. Unedited fields continue interpolating; reset clears overrides. Updated the README and specification.
+- **Worked:** Yes. The browser validation page passed all 92 calculation and status checks. Targeted browser checks confirmed numeric and dropdown overrides persist, unedited inputs continue interpolating, duration remapping and playback retain overrides, and reset clears them without changing the configured duration; no page errors or narrow-screen overflow.
