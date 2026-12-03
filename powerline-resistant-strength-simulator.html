@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An educational, illustrative power-line support pole load simulator.">
+  <title>Powerline Resistant Strength Simulator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #172b3a;
+      background: #f3f6f8;
+      line-height: 1.5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    a {
+      color: #075985;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #d97706;
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -5rem;
+      z-index: 1;
+      padding: 0.75rem 1rem;
+      background: #fff;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    header,
+    main {
+      width: min(100% - 2rem, 72rem);
+      margin-inline: auto;
+    }
+
+    header {
+      padding-block: 2rem 1rem;
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 0.5rem;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.15;
+    }
+
+    .eyebrow {
+      margin-bottom: 0.5rem;
+      color: #075985;
+      font-weight: 700;
+    }
+
+    .notice {
+      padding: 1rem;
+      border-left: 0.3rem solid #a16207;
+      background: #fff7ed;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      padding-bottom: 2rem;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 1.25rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.75rem;
+      background: #fff;
+      box-shadow: 0 0.2rem 0.8rem rgb(15 23 42 / 5%);
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .stage {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .decisions {
+      display: grid;
+      grid-template-columns: minmax(8rem, auto) 1fr;
+      gap: 0.5rem 1rem;
+      margin: 0;
+    }
+
+    .decisions dt {
+      font-weight: 700;
+    }
+
+    .decisions dd {
+      margin: 0;
+    }
+
+    .placeholder {
+      min-height: 5rem;
+      padding: 1rem;
+      border: 1px dashed #94a3b8;
+      border-radius: 0.5rem;
+      background: #f8fafc;
+    }
+
+    details summary {
+      width: fit-content;
+      color: #075985;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .equations {
+      grid-column: 1 / -1;
+    }
+
+    .equations li {
+      margin-block: 0.6rem;
+      overflow-wrap: anywhere;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    @media (max-width: 48rem) {
+      header,
+      main {
+        width: min(100% - 1rem, 40rem);
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .equations {
+        grid-column: auto;
+      }
+
+      .decisions {
+        grid-template-columns: 1fr;
+        gap: 0.15rem;
+      }
+
+      .decisions dd {
+        margin-bottom: 0.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header>
+    <p class="eyebrow">Educational load model</p>
+    <h1>Powerline Resistant Strength Simulator</h1>
+    <p class="notice">
+      This educational scaffold is not an engineering design, safety assessment,
+      or construction recommendation. Its load model uses illustrative assumptions.
+    </p>
+  </header>
+
+  <main id="main-content">
+    <section class="card" aria-labelledby="stage-heading">
+      <p class="stage">Stage One: application scaffold</p>
+      <h2 id="stage-heading">Implementation decisions</h2>
+      <dl class="decisions">
+        <dt>Application</dt>
+        <dd>Client-side HTML, CSS, and JavaScript modules; no backend is required.</dd>
+        <dt>Snow and ice</dt>
+        <dd>Inputs are weight densities labeled in lbf/ft³.</dd>
+        <dt>Drag coefficient</dt>
+        <dd>Dropdown values: 0.5, 0.8, 1.0, 1.2, 1.5, and 2.0 (unitless).</dd>
+        <dt>Input precision</dt>
+        <dd>Numeric increments follow the standardized input precision in the specification.</dd>
+        <dt>Timeline</dt>
+        <dd>Predefined hypothetical hourly snapshots, each treated as a static scenario.</dd>
+        <dt>Diagram</dt>
+        <dd>Responsive SVG schematic planned for a later stage.</dd>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="inputs-heading">
+      <h2 id="inputs-heading">Scenario inputs</h2>
+      <p class="placeholder">Accessible input controls and validation are planned for Stage Three.</p>
+    </section>
+
+    <section class="card" aria-labelledby="results-heading">
+      <h2 id="results-heading">Load assessment</h2>
+      <p class="placeholder">The calculation engine and result summary are planned for Stage Two.</p>
+    </section>
+
+    <section class="card" aria-labelledby="diagram-heading">
+      <h2 id="diagram-heading">Pole and foundation diagram</h2>
+      <p class="placeholder">The schematic, load arrows, and accessible text description are planned for Stage Four.</p>
+    </section>
+
+    <section class="card" aria-labelledby="timeline-heading">
+      <h2 id="timeline-heading">Scenario timeline</h2>
+      <p class="placeholder">The time slider and playback controls are planned for Stage Five. Each position will select a static scenario, not dynamic pole behavior.</p>
+    </section>
+
+    <section class="card equations" aria-labelledby="equations-heading">
+      <h2 id="equations-heading">Calculation equations</h2>
+      <p>These are the specified illustrative equations. They are displayed for reference; this scaffold does not calculate results yet.</p>
+      <details>
+        <summary>Show model equations and assumptions</summary>
+        <ul>
+          <li><code>F_w = 0.00256 lbf/(ft²·mph²) × V² × C_d × A</code></li>
+          <li><code>W_r = 62.4 lbf/ft³ × (r / 12 in per ft) × A_r</code></li>
+          <li><code>W_s = ρ_s × (S / 12 in per ft) × A_s</code>, with <code>ρ_s</code> in lbf/ft³.</li>
+          <li><code>W_i = ρ_i × (I / 12 in per ft) × A_i</code>, with <code>ρ_i</code> in lbf/ft³.</li>
+          <li><code>P_d = P_u + W_r + W_s + W_i</code></li>
+          <li><code>F_e = C_e × P_d</code></li>
+          <li><code>M_d = (F_w + L + F_e) × H / 2</code></li>
+          <li><code>f_T = max(0.50, 1 − 0.002 per °F × max(0, T − 70 °F))</code></li>
+          <li><code>M_a = M_0 × material bending factor × foundation factor × f_T</code></li>
+          <li><code>P_a = P_0 × material vertical factor × f_T</code></li>
+          <li><code>U = √((M_d / M_a)² + (P_d / P_a)²)</code></li>
+        </ul>
+        <p>Loads are static equivalents. The model omits dynamic response and site-specific design behavior.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

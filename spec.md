@@ -20,16 +20,16 @@ Show each numeric value with its US customary unit. Numeric fields should allow 
 |---|---|---|
 | Wind speed | Slider and number box, 0–150 mph | Steady wind speed for the scenario. |
 | Projected area | Number box, 0–500 ft² | Combined area of the pole and attached lines/equipment facing the wind. |
-| Drag coefficient | Dropdown, 0.5–2.0 (unitless) | Simplified wind-shape factor; explain that it is an assumption. |
+| Drag coefficient | Dropdown: 0.5, 0.8, 1.0, 1.2, 1.5, or 2.0 (unitless) | Simplified wind-shape factor; explain that it is an assumption. |
 | Exposed pole height | Number box, 10–100 ft | Height used to estimate the lateral-load lever arm. |
 | Air temperature | Slider and number box, −40–140 °F | Simplified heat adjustment to assumed capacity. |
 | Rain accumulation | Number box, 0–12 in | Water depth retained on the scenario's catch area, not rainfall rate. |
 | Rain catch area | Number box, 0–100 ft² | Horizontal area holding the accumulated rainwater. |
 | Snow accumulation | Number box, 0–60 in | Estimated vertical snow depth on the scenario's snow catch area. |
-| Snow density | Number box, 5–40 lb/ft³ | Simplified density of the accumulated snow. A dry-snow-to-wet-snow range is presented as an assumption, not a site measurement. |
+| Snow density | Number box, 5–40 lbf/ft³ | Simplified snow weight density. A dry-snow-to-wet-snow range is presented as an assumption, not a site measurement. |
 | Snow catch area | Number box, 0–100 ft² | Horizontal area supporting the accumulated snow. |
 | Ice thickness | Number box, 0–3 in | Estimated radial ice thickness added to the scenario's ice catch area. |
-| Ice density | Number box, 30–62.4 lb/ft³ | Simplified density of accumulated ice. The default should be 57.4 lb/ft³. |
+| Ice density | Number box, 30–62.4 lbf/ft³ | Simplified ice weight density. The default should be 57.4 lbf/ft³. |
 | Ice catch area | Number box, 0–100 ft² | Area used to estimate ice weight. This is a simplified equivalent area, not conductor-specific geometry. |
 | Seismic coefficient | Number box, 0–1.5 g/g | Simplified horizontal ground-effect coefficient. The unit is dimensionless but is labeled in fractions of gravity (g/g) to make the input clear. |
 | Additional lateral load | Number box, 0–10,000 lbf | Other horizontal load, such as a user-specified pull. |
@@ -45,8 +45,9 @@ Provide a reset-to-example control. The default scenario should be described as 
 - Do not silently clamp, round, or replace an out-of-range or nonnumeric entry. Mark the associated control with an understandable error and prevent a stale or newly calculated result until every input is valid.
 - When one input is invalid or cleared, retain all other valid entries and show an empty or disabled result area rather than presenting an outdated combined utilization or status.
 - Sliders and number fields for wind speed and air temperature must display and use the same underlying value, with a change in one control immediately updating the other.
+- Numeric input increments must match the input precision in “Standardized units and rounding.” The drag-coefficient dropdown must use exactly the choices listed in the Inputs table.
 - Allow zero accumulation, area, load, and coefficient values. A value of zero must contribute exactly zero to its corresponding calculated load.
-- Apply fixed display precision consistently: force values and weights to two decimal places, bending demand and capacity to two decimal places, utilization to three decimal places, and unitless factors to two or three decimal places as appropriate. Retain full calculator precision for subsequent calculations.
+- Apply the display precision in “Standardized units and rounding” consistently. Retain full calculator precision for subsequent calculations.
 - State decimal separators and units in the visible label; do not use scientific notation or a unit-less numeric value in result summaries.
 ### Standardized units and rounding
 
@@ -60,7 +61,7 @@ Use US customary units consistently, with a comma separating thousands and no un
 | Exposed pole height | ft | Whole ft |
 | Air temperature | °F | Whole °F |
 | Rain, snow, and ice accumulation | in | 1 decimal place |
-| Snow and ice density | lb/ft³ | 1 decimal place |
+| Snow and ice weight density | lbf/ft³ | 1 decimal place |
 | Seismic coefficient | g/g | 2 decimal places |
 | Additional lateral and vertical loads | lbf | Whole lbf |
 | Wind force and other calculated weights and loads | lbf | Whole lbf |
@@ -69,9 +70,9 @@ Use US customary units consistently, with a comma separating thousands and no un
 | Heat factor and material/foundation factors | unitless | 2 decimal places |
 | Simulation time | hr | Whole hr |
 
-Round only the displayed value, not the underlying calculation. Use standard round-to-nearest behavior and show trailing zeroes required by the rounding rule. For example, show `24.576 lbf` before final display as `25 lbf`, `47.833 lbf` as `48 lbf`, `0.741 unitless` as `0.741 unitless`, and `57.4 lb/ft³` unchanged. A rounding example must not be interpreted as an additional precision requirement in the formulas.
+Round only the displayed value, not the underlying calculation. Use standard round-to-nearest behavior and show trailing zeroes required by the rounding rule. For example, show `24.576 lbf` before final display as `25 lbf`, `47.833 lbf` as `48 lbf`, `0.741 unitless` as `0.741 unitless`, and `57.4 lbf/ft³` unchanged. A rounding example must not be interpreted as an additional precision requirement in the formulas.
 
-Use these status values exactly: `within illustrative range`, `near illustrative limit`, and `exceeds illustrative range`. Preserve the `lbf·ft` symbol for bending values and the `ft²`, `lb/ft³`, `g/g`, `°F`, `mph`, `in`, `hr`, `lbf`, and `unitless` labels shown above.
+Use these status values exactly: `within illustrative range`, `near illustrative limit`, and `exceeds illustrative range`. Preserve the `lbf·ft` symbol for bending values and the `ft²`, `lbf/ft³`, `g/g`, `°F`, `mph`, `in`, `hr`, `lbf`, and `unitless` labels shown above.
 
 ### Load-combination guidance
 
@@ -94,10 +95,10 @@ Use the following variables:
 - \(r\): accumulated rain depth (in)
 - \(A_r\): rain catch area (ft²)
 - \(S\): snow accumulation depth (in)
-- \(\rho_s\): snow density (lb/ft³)
+- \(\rho_s\): snow weight density (lbf/ft³)
 - \(A_s\): snow catch area (ft²)
 - \(I\): ice thickness (in)
-- \(\rho_i\): ice density (lb/ft³)
+- \(\rho_i\): ice weight density (lbf/ft³)
 - \(A_i\): ice catch area (ft²)
 - \(C_e\): seismic coefficient (g/g)
 - \(P_u\): additional vertical load (lbf)
@@ -157,7 +158,7 @@ Accessibility requirements:
 - Ensure status is conveyed in text as well as color. Give the pole diagram an accessible text description of the displayed loads and direction, or mark it decorative when the same information is fully available in adjacent text.
 - Maintain readable contrast, allow text zoom and reflow without loss of content or operation, and provide a way to pause the simulation. Respect reduced-motion preferences and do not rely on animation to communicate a result.
 
-Include a time-slider-controlled pole simulation so users can view how weather affects the pole over time. Show the simulation as a cross-section of the ground, with the entire pole and its foundation visible together.
+Include a time-slider-controlled pole simulation using predefined hypothetical scenario snapshots at whole-hour intervals. Each slider position selects an independent static scenario and recalculates its results; it does not represent dynamic pole response or measured local weather. Show the simulation as a cross-section of the ground, with the entire pole and its foundation visible together.
 
 ## Validation
 ### Validation case 1: baseline weather example
@@ -167,8 +168,8 @@ For this exact hand-worked scenario:
 - Wind speed \(V=20\ \text{mph}\), projected area \(A=20\ \text{ft}^2\), and drag coefficient \(C_d=1.2\) (unitless).
 - Exposed height \(H=40\ \text{ft}\), additional lateral load \(L=100\ \text{lbf}\), and additional vertical load \(P_u=500\ \text{lbf}\).
 - Rain accumulation \(r=0.5\ \text{in}\) over catch area \(A_r=10\ \text{ft}^2\).
-- Snow accumulation \(S=0\ \text{in}\), snow density \(\rho_s=20\ \text{lb/ft}^3\), and snow catch area \(A_s=0\ \text{ft}^2\).
-- Ice thickness \(I=0\ \text{in}\), ice density \(\rho_i=57.4\ \text{lb/ft}^3\), and ice catch area \(A_i=0\ \text{ft}^2\).
+- Snow accumulation \(S=0\ \text{in}\), snow weight density \(\rho_s=20\ \text{lbf/ft}^3\), and snow catch area \(A_s=0\ \text{ft}^2\).
+- Ice thickness \(I=0\ \text{in}\), ice weight density \(\rho_i=57.4\ \text{lbf/ft}^3\), and ice catch area \(A_i=0\ \text{ft}^2\).
 - Seismic coefficient \(C_e=0.0\ \text{g/g}\).
 - Temperature \(T=70\ ^\circ\text{F}\), wood pole, and direct-buried foundation.
 
@@ -188,8 +189,8 @@ Expected calculations:
 
 - \(V=0\ \text{mph}\), \(A=0\ \text{ft}^2\), \(C_d=1.2\) (unitless), \(H=40\ \text{ft}\), \(L=100\ \text{lbf}\), and \(P_u=500\ \text{lbf}\).
 - \(r=0\ \text{in}\), \(A_r=0\ \text{ft}^2\).
-- \(S=12\ \text{in}\), \(\rho_s=20\ \text{lb/ft}^3\), \(A_s=10\ \text{ft}^2\).
-- \(I=1\ \text{in}\), \(\rho_i=57.4\ \text{lb/ft}^3\), \(A_i=10\ \text{ft}^2\).
+- \(S=12\ \text{in}\), \(\rho_s=20\ \text{lbf/ft}^3\), \(A_s=10\ \text{ft}^2\).
+- \(I=1\ \text{in}\), \(\rho_i=57.4\ \text{lbf/ft}^3\), \(A_i=10\ \text{ft}^2\).
 - \(C_e=0.25\ \text{g/g}\), \(T=70\ ^\circ\text{F}\), wood, and direct-buried foundation.
 
 Expected calculations:
@@ -197,18 +198,18 @@ Expected calculations:
 - \(F_w=0\ \text{lbf}\), \(W_r=0\ \text{lbf}\).
 - \(W_s=20\times(12/12)\times10=200\ \text{lbf}\).
 - \(W_i=57.4\times(1/12)\times10\approx47.833\ \text{lbf}\).
-- \(P_d=500+200+47.833=747.833\ \text{lbf}\).
-- \(F_e=0.25\times747.833=186.958\ \text{lbf}\).
-- \(M_d=(100+186.958)\times40/2=5{,}739.16\ \text{lbf·ft}\).
+- \(P_d=500+200+47.833333\approx747.833333\ \text{lbf}\).
+- \(F_e=0.25\times747.833333\approx186.958333\ \text{lbf}\).
+- \(M_d=(100+186.958333)\times40/2\approx5{,}739.166667\ \text{lbf·ft}\).
 - \(M_a=8{,}000\ \text{lbf·ft}\) and \(P_a=4{,}000\ \text{lbf}\).
-- \(U=\sqrt{(5{,}739.16/8{,}000)^2+(747.833/4{,}000)^2}\approx0.741\) (unitless), so the status is “within illustrative range.”
+- \(U=\sqrt{(5{,}739.166667/8{,}000)^2+(747.833333/4{,}000)^2}\approx0.741\) (unitless), so the status is “within illustrative range.”
 
 ### Validation case 3: combined-load red-range example
 
 - \(V=30\ \text{mph}\), \(A=25\ \text{ft}^2\), \(C_d=1.2\) (unitless), \(H=50\ \text{ft}\), \(L=200\ \text{lbf}\), and \(P_u=1{,}000\ \text{lbf}\).
 - \(r=1\ \text{in}\), \(A_r=20\ \text{ft}^2\).
-- \(S=6\ \text{in}\), \(\rho_s=30\ \text{lb/ft}^3\), \(A_s=20\ \text{ft}^2\).
-- \(I=0.5\ \text{in}\), \(\rho_i=57.4\ \text{lb/ft}^3\), \(A_i=20\ \text{ft}^2\).
+- \(S=6\ \text{in}\), \(\rho_s=30\ \text{lbf/ft}^3\), \(A_s=20\ \text{ft}^2\).
+- \(I=0.5\ \text{in}\), \(\rho_i=57.4\ \text{lbf/ft}^3\), \(A_i=20\ \text{ft}^2\).
 - \(C_e=0.5\ \text{g/g}\), \(T=90\ ^\circ\text{F}\), wood, and direct-buried foundation.
 
 Expected calculations:
@@ -253,9 +254,9 @@ This is a proposed delivery sequence, not an additional user-facing feature requ
 
 ### Stage One: settle implementation decisions and scaffold
 
-- Confirm whether snow and ice densities are weight densities and how they should be labeled.
-- Define the timeline as predefined static scenario snapshots; it must not imply dynamic structural behavior.
-- Specify the exact drag-coefficient dropdown choices and the input precision allowed by the standardized display rules.
+- Use snow and ice weight densities, labeled in lbf/ft³, so the input units match the weight formulas.
+- Use predefined hypothetical hourly snapshots; each time position is a separate static scenario, not dynamic structural behavior or measured local weather.
+- Use the exact drag-coefficient dropdown choices from the Inputs table and numeric input increments matching the standardized display precision.
 - Establish the application shell, responsive layout, and accessible page structure.
 
 ### Stage Two: implement and test the calculation engine

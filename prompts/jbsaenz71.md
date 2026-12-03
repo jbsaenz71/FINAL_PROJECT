@@ -34,3 +34,8 @@
 - **Asked:** Add the proposed staged app implementation plan to `spec.md`.
 - **Changed:** Added a proposed six-stage implementation plan covering initial decisions and scaffolding, calculation tests, inputs/results, the diagram, timeline behavior, and final verification. No application was built.
 - **Worked:** Yes. All three documented calculation cases and status classifications passed after the specification update.
+
+## Stage One implementation
+- **Asked:** Begin building the app at Stage One, create a file named after the app, run validation checks with hand calculations and equations, and show expected-versus-actual values.
+- **Changed:** Added the responsive HTML application scaffold and displayed equations; resolved density units, drag-coefficient choices, input precision, and static timeline decisions in the spec; corrected a rounded-intermediate mismatch in the snow/ice validation case.
+- **Worked:** Yes. The scaffold structure passed checks, and all three hand-worked calculation cases and statuses matched the expected results.
