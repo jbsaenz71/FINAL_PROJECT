@@ -59,3 +59,8 @@
 - **Asked:** Build Stage Two, run the hand calculations and validation cases, and provide expected-versus-actual results.
 - **Changed:** Stage Two's independent calculator and hand-worked case table were already present. Extended the browser validation page with isolated zero wind/rain/snow/ice cases and steel/concrete foundation capacity checks.
 - **Worked:** Yes. All 60 calculation/status checks passed, including every documented input minimum and maximum in the interactive app; the baseline, snow/ice/seismic, and combined-load cases matched their expected values and statuses.
+
+## Next-stage suggestions
+- **Asked:** Suggest next steps without building anything.
+- **Changed:** Recommended prioritizing the accessible SVG pole diagram, then the static-snapshot timeline with synchronized inputs/results and keyboard-friendly playback, followed by responsive and accessibility checks plus run instructions. No application or specification behavior was changed.
+- **Worked:** Yes. Suggestions were provided only; no app build was performed.
