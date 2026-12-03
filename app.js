@@ -23,6 +23,7 @@
   const diagramDescription = document.getElementById("diagram-description");
   const diagramLegend = document.getElementById("diagram-legend");
   const diagramMobileCaption = document.getElementById("diagram-mobile-caption");
+  const diagramLeanNote = document.getElementById("diagram-lean-note");
   const poleBody = document.getElementById("pole-body");
   const foundationShape = document.getElementById("foundation-shape");
   let timelineDurationHours = Number(timelineDurationInput.value);
@@ -371,6 +372,17 @@
     poleBody.dataset.material = scenario.material;
     const centerX = 450;
     const groundY = 360;
+    const leanAngleDegrees = 12;
+    const isLeaning = output.utilization >= 1;
+    if (isLeaning) {
+      poleBody.setAttribute("transform", `rotate(${leanAngleDegrees} ${centerX} ${groundY})`);
+    } else {
+      poleBody.removeAttribute("transform");
+    }
+    diagramLeanNote.hidden = !isLeaning;
+    diagramLeanNote.textContent = isLeaning
+      ? `Illustrative ${leanAngleDegrees}° lean toward the lateral load shown. This fixed angle is not calculated and does not predict actual pole movement or failure.`
+      : "";
     const foundationWidth = scenario.foundationWidth * 16;
     const foundationDepth = scenario.foundationDepth * 5;
     const left = centerX - foundationWidth / 2;
@@ -402,6 +414,9 @@
     diagramDescription.textContent = [
       `${scenario.material} pole with ${scenario.foundation} foundation, shown as a simplified cross-section through the ground. Foundation dimensions are ${formatFixed(scenario.foundationWidth, 1)} ft wide by ${formatFixed(scenario.foundationDepth, 1)} ft below grade and affect the schematic only, not the calculations.`,
       `Exposed height: ${formatWhole(scenario.exposedHeight, "ft")}. Horizontal loads act to the right at pole midheight; vertical loads act downward at the attachment area.`,
+      isLeaning
+        ? `The pole is shown leaning ${leanAngleDegrees}° to the right as a fixed illustration because combined utilization has reached or exceeded 1.000 unitless. This angle is not calculated and does not predict actual pole movement or failure.`
+        : "The pole is shown upright because combined utilization is below the illustrative threshold.",
       activeLoads.length ? activeLoads.join(". ") + "." : "No nonzero load arrows are shown.",
       "Arrow lengths are schematic and not to scale."
     ].join(" ");
