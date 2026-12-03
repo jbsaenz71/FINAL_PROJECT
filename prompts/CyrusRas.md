@@ -109,3 +109,8 @@
 - **Asked:** Change the app back so it fits a computer screen.
 - **Changed:** Restored the shared browser preview to a 1365 × 900 pixel desktop viewport. No application source or layout rules changed; the existing two-column desktop layout fits without horizontal overflow.
 - **Worked:** Yes. The browser preview is restored to the desktop view; the browser validation page passes all 92 calculation and status checks.
+
+## Validation-only request
+- **Asked:** Run the validation test without changing code.
+- **Changed:** Reloaded the browser validation page and checked its calculation and status results; no application code was changed.
+- **Worked:** Yes. All 92 calculation and status checks passed with zero failed rows.
