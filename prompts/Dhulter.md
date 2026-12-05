@@ -29,3 +29,8 @@
 - **Asked:** Add the Stage Five timeline interaction to the website simulation.
 - **Changed:** Updated custom timeline state handling for exact anchor positions and duration remapping, and made playback advance in continuous 0.1 hr increments.
 - **Worked:** Yes. The validation page passed 92 calculation and status checks; browser checks confirmed the 336 hr midpoint and invalid-duration pause behavior.
+
+## David Hulterstrom
+- **Asked:** Run hand-calculation and validation tests against the updated website.
+- **Changed:** Reopened the validation page and live simulator; verified the validation suite and timeline midpoint behavior after the Stage Five changes.
+- **Worked:** Yes. The validation page passed 92 calculation and status checks, and the live 5 hr duration showed the snow/ice/earthquake midpoint at 3.0 hr.
