@@ -552,7 +552,14 @@
     selectedTimeHours = Math.max(0, Math.min(timelineDurationHours, Math.round(time * 10) / 10));
     const snapshotIndex = getSnapshotIndexAtTime(selectedTimeHours);
     if (snapshotIndex !== -1) {
-      loadSnapshot(snapshotIndex, announce);
+      if (customScenarioOverrides.size > 0) {
+        isCustomScenario = true;
+        populateTimelineScenario(snapshots[snapshotIndex].input);
+        updateTimelineDisplay();
+        render(announce);
+      } else {
+        loadSnapshot(snapshotIndex, announce);
+      }
       return;
     }
 
@@ -654,14 +661,7 @@
       scenarioTime.max = String(newDuration);
       thresholdDurationCache = null;
       updateTimelineMarkers();
-      if (isCustomScenario) {
-        selectedTimeHours = newTime;
-        scenarioTime.value = selectedTimeHours.toFixed(1);
-        updateTimelineDisplay();
-        render(false);
-      } else {
-        setTimelinePosition(newTime, false);
-      }
+      setTimelinePosition(newTime, false);
     }
     renderFailureSection();
   }
@@ -716,10 +716,9 @@
     }
     setPlaybackState(true, "Playing the interpolated timeline.");
     playbackTimer = window.setInterval(() => {
-      const increment = Math.max(0.1, timelineDurationHours / 60);
       const nextTime = Math.min(
         timelineDurationHours,
-        Math.round((selectedTimeHours + increment) * 10) / 10
+        Math.round((selectedTimeHours + 0.1) * 10) / 10
       );
       setTimelinePosition(nextTime, false);
       if (nextTime >= timelineDurationHours) {
