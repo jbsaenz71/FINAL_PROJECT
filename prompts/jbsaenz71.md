@@ -83,4 +83,4 @@
 ## GitHub Pages link request
 - **Asked:** Provide a shareable app link and publish it through GitHub.
 - **Changed:** Added a public GitHub Pages URL to `README.md`, added `index.html` as the repository root entry page, and added a GitHub Actions workflow to deploy the site.
-- **Worked:** Pending repository Pages activation and workflow deployment because GitHub authentication was unavailable in the session.
+- **Worked:** The workflow was pushed, but GitHub reports Pages is not enabled. Updated the workflow to request automatic Pages enablement.
