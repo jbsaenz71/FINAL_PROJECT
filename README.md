@@ -25,6 +25,30 @@ Foundation width and below-grade depth can be adjusted to change the schematic. 
 
 Invalid input is marked beside its field; correct it before relying on the displayed assessment. This app is for learning and is not an engineering design or safety assessment.
 
+## App screenshots
+
+These screenshots show the main controls and the simulator's illustrative outputs.
+
+**Scenario inputs and load assessment**
+
+![Scenario inputs and load assessment](screenshots/app-inputs-and-assessment.png)
+
+**Pole material and foundation controls**
+
+![Pole material and foundation controls](screenshots/app-foundation-controls.png)
+
+**Upright pole diagram and load arrows**
+
+![Upright pole diagram and load arrows](screenshots/app-upright-diagram.png)
+
+**Continuous timeline and playback controls**
+
+![Continuous timeline and playback controls](screenshots/app-timeline.png)
+
+**Illustrative lean when the model threshold is reached**
+
+![Illustrative leaning pole diagram](screenshots/app-illustrative-lean.png)
+
 ## Run validation
 
 Open `validation.html` in a browser to run the hand-worked calculation, zero-load, capacity, status-boundary, and foundation-dimension-independence checks. The page displays expected and actual values in a table. Keep `validation.js` and `calculations.js` in the same folder as the validation page.

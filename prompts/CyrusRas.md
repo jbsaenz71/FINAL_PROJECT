@@ -124,3 +124,8 @@
 - **Asked:** Add the supplied app screenshots' guidance to README.md to explain how to use the app.
 - **Changed:** Added a practical usage guide covering scenario inputs, assessment and diagram interpretation, continuous timeline and custom input persistence, illustrative limit crossing, reset behavior, and invalid input handling.
 - **Worked:** Yes. The browser validation page passed all 92 calculation and status checks.
+
+## Embed supplied app screenshots
+- **Asked:** Add the supplied screenshots to README.md so they can be viewed there.
+- **Changed:** Copied the five supplied screenshot files into the repository's `screenshots/` folder and added a labeled screenshot section in README.md. The original read-only attachments were left unchanged.
+- **Worked:** Yes. The README image references point to the copied files; the browser validation page passed all 92 calculation and status checks.
