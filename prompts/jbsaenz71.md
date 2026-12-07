@@ -74,3 +74,8 @@
 - **Asked:** Push and pull the repository.
 - **Changed:** Pulled the remote branch; it was already up to date. Recorded this request in the prompt log.
 - **Worked:** Yes. The pull completed, the validation page passed, and the prompt-log update was pushed.
+
+## Diagram text overlap fix
+- **Asked:** Fix overlapping text in the pole diagram reported in the provided screenshot.
+- **Changed:** Moved the horizontal seismic load title and magnitude below its arrow in `powerline-resistant-strength-simulator.html` so they no longer overlap the H/2 application and exposed-height labels.
+- **Worked:** Yes. The browser validation suite passed 92 calculation and status checks, and a nonzero seismic-load screenshot confirmed the title and value are separated from the H/2 and exposed-height labels.
