@@ -94,3 +94,8 @@
 - **Asked:** Add the app link to `README.md`.
 - **Changed:** Kept the launch link and added the full GitHub Pages URL as visible copyable text.
 - **Worked:** Yes. The README contains both a clickable launch link and the copyable URL; public availability still depends on GitHub Pages being enabled.
+
+## GitHub Pages 404 report
+- **Asked:** Shared a screenshot showing the public app URL returns GitHub Pages 404.
+- **Changed:** Verified the URL returns 404 and updated `README.md` with the exact repository-admin setting needed to enable Pages and rerun deployment.
+- **Worked:** The cause is confirmed; publishing remains blocked until a repository administrator enables GitHub Pages.

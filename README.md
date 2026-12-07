@@ -6,7 +6,7 @@
 
 Copyable URL: `https://jbsaenz71.github.io/FINAL_PROJECT/`
 
-The public link is hosted with GitHub Pages. If it displays a 404 page immediately after a repository update, wait for the Pages deployment workflow to finish or verify Pages is enabled for this repository.
+The public link is hosted with GitHub Pages. GitHub Pages must be enabled for this repository before the link works. A repository administrator can enable it under **Settings → Pages** by setting **Build and deployment → Source** to **GitHub Actions**, then rerunning the **Deploy GitHub Pages** workflow. If the link shows a 404 after deployment, confirm that the workflow completed successfully.
 
 ## Run the app
 
