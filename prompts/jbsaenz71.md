@@ -89,3 +89,8 @@
 - **Asked:** Summarize Stages One and Two without building anything.
 - **Changed:** Summarized the specification's scaffold/implementation decisions for Stage One and calculation-engine/validation goals for Stage Two; no app or spec changes were made.
 - **Worked:** Yes. The summary was taken from the implementation plan in `spec.md`.
+
+## Copyable app link in README
+- **Asked:** Add the app link to `README.md`.
+- **Changed:** Kept the launch link and added the full GitHub Pages URL as visible copyable text.
+- **Worked:** Yes. The README contains both a clickable launch link and the copyable URL; public availability still depends on GitHub Pages being enabled.

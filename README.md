@@ -4,6 +4,8 @@
 
 [Launch the public app](https://jbsaenz71.github.io/FINAL_PROJECT/)
 
+Copyable URL: `https://jbsaenz71.github.io/FINAL_PROJECT/`
+
 The public link is hosted with GitHub Pages. If it displays a 404 page immediately after a repository update, wait for the Pages deployment workflow to finish or verify Pages is enabled for this repository.
 
 ## Run the app
