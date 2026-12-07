@@ -84,3 +84,8 @@
 - **Asked:** Provide a shareable app link and publish it through GitHub.
 - **Changed:** Added a public GitHub Pages URL to `README.md`, added `index.html` as the repository root entry page, and added a GitHub Actions workflow to deploy the site.
 - **Worked:** The workflow was pushed, but GitHub reports Pages is not enabled. Updated the workflow to request automatic Pages enablement.
+
+## Stage overview request
+- **Asked:** Summarize Stages One and Two without building anything.
+- **Changed:** Summarized the specification's scaffold/implementation decisions for Stage One and calculation-engine/validation goals for Stage Two; no app or spec changes were made.
+- **Worked:** Yes. The summary was taken from the implementation plan in `spec.md`.
