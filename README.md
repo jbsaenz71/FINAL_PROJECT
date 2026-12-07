@@ -28,22 +28,28 @@ Invalid input is marked beside its field; correct it before relying on the displ
 ## App screenshots
 
 These screenshots show the main controls and the simulator's illustrative outputs.
+Screen shots found in screenshots/
 
 **Scenario inputs and load assessment**
 
 ![Scenario inputs and load assessment](screenshots/app-inputs-and-assessment.png)
+**Add input such as the wind speed and temperature**
 
 **Pole material and foundation controls**
 
 ![Pole material and foundation controls](screenshots/app-foundation-controls.png)
+**Input material and foundation type**
 
 **Upright pole diagram and load arrows**
 
 ![Upright pole diagram and load arrows](screenshots/app-upright-diagram.png)
+**Use the diagram to see how the weather affect the pole**
 
 **Continuous timeline and playback controls**
 
 ![Continuous timeline and playback controls](screenshots/app-timeline.png)
+**use the timeline slider to watch the changes over time**
+
 
 **Illustrative lean when the model threshold is reached**
 

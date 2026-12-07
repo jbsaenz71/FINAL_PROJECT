@@ -129,3 +129,8 @@
 - **Asked:** Add the supplied screenshots to README.md so they can be viewed there.
 - **Changed:** Copied the five supplied screenshot files into the repository's `screenshots/` folder and added a labeled screenshot section in README.md. The original read-only attachments were left unchanged.
 - **Worked:** Yes. The README image references point to the copied files; the browser validation page passed all 92 calculation and status checks.
+
+## Commit request
+- **Asked:** Commit the pending README and team-contribution report changes.
+- **Changed:** Preserved the user's README screenshot captions and contribution notes in reports.md, removed trailing whitespace, and recorded this commit request.
+- **Worked:** Yes. The browser validation page passed all 92 calculation and status checks.
