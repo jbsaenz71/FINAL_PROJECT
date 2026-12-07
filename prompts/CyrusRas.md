@@ -119,3 +119,8 @@
 - **Asked:** Commit the pending changes.
 - **Changed:** No application changes were pending; recorded the commit request in this prompt log.
 - **Worked:** Yes. The log update was committed and pushed.
+
+## README usage guide
+- **Asked:** Add the supplied app screenshots' guidance to README.md to explain how to use the app.
+- **Changed:** Added a practical usage guide covering scenario inputs, assessment and diagram interpretation, continuous timeline and custom input persistence, illustrative limit crossing, reset behavior, and invalid input handling.
+- **Worked:** Yes. The browser validation page passed all 92 calculation and status checks.
