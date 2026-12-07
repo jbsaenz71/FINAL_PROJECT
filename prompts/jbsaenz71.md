@@ -79,3 +79,8 @@
 - **Asked:** Fix overlapping text in the pole diagram reported in the provided screenshot.
 - **Changed:** Moved the horizontal seismic load title and magnitude below its arrow in `powerline-resistant-strength-simulator.html` so they no longer overlap the H/2 application and exposed-height labels.
 - **Worked:** Yes. The browser validation suite passed 92 calculation and status checks, and a nonzero seismic-load screenshot confirmed the title and value are separated from the H/2 and exposed-height labels.
+
+## GitHub Pages link request
+- **Asked:** Provide a shareable app link and publish it through GitHub.
+- **Changed:** Added a public GitHub Pages URL to `README.md`, added `index.html` as the repository root entry page, and added a GitHub Actions workflow to deploy the site.
+- **Worked:** Pending repository Pages activation and workflow deployment because GitHub authentication was unavailable in the session.

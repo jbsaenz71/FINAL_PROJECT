@@ -1,5 +1,11 @@
 # Powerline Resistant Strength Simulator
 
+## Open in a browser
+
+[Launch the public app](https://jbsaenz71.github.io/FINAL_PROJECT/)
+
+The public link is hosted with GitHub Pages. If it displays a 404 page immediately after a repository update, wait for the Pages deployment workflow to finish or verify Pages is enabled for this repository.
+
 ## Run the app
 
 Open `powerline-resistant-strength-simulator.html` in a modern web browser. The app runs locally and does not require a web server, build step, or package installation. Keep `app.js` and `calculations.js` in the same folder as the HTML file.
